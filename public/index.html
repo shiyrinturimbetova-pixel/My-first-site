@@ -23,8 +23,8 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 .main{display:grid;gap:16px;grid-template-columns:280px minmax(0,1fr);align-items:start}
 .col{display:grid;gap:16px;min-width:0}
 .promo{display:block;min-height:120px;background:right center/cover;padding:20px}
-.shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.item{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:center top/cover}
+.shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.item{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:center top/cover}
 .item b{font-size:22px}
 .news{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 .news img{flex:1 1 220px;max-width:300px;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:right;border-radius:14px}
@@ -59,15 +59,14 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shade=i=>`linear-gradient(90deg,#08080bee 20%,#08080b11 70%),url(img/${i})`;
-const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах LostCS.','В магазин','#shop'],['vip.jpg','Привилегии для своих','Admin, Sponsor и Premium.','Выбрать','#shop'],['event.jpg','Новогодние события','Все анонсы в новостях.','Читать','#news'],['server.jpg','Наши серверы','Public и ClanWar.','Правила','#rules']];
+const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах LostCS.','В магазин','#shop'],['vip.jpg','Привилегии для своих','Админ, Спонсор, Gold и Premium VIP.','Выбрать','#shop'],['event.jpg','Новогодние события','Все анонсы в новостях.','Читать','#news'],['server.jpg','Наши серверы','Public и ClanWar.','Правила','#rules']];
 let n=0;
 function slide(){const [i,t,p,b,h]=slides[n++%slides.length];$('hero').style.backgroundImage=shade(i);$('title').textContent=t;$('text').textContent=p;$('cta').textContent=b;$('cta').href=h}
 slide();setInterval(slide,6000);
 $('ny').textContent='До Нового года дней: '+Math.max(0,Math.ceil((new Date(2027,0,1)-Date.now())/864e5));
 fetch('data.json').then(r=>r.json()).then(d=>{
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
- const pics=['hero.jpg','event.jpg','vip.jpg','join.jpg'];
- $('prices').innerHTML=d.shop.map(([a,p],k)=>`<div class="box item" style="background-image:linear-gradient(#10101400 30%,#101014 85%),url(img/${pics[k%4]});background-position:${k%4==3?'center':'72%'} top"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="${esc(d.telegram)}">Купить</a></div>`).join('');
+ $('prices').innerHTML=d.shop.map(([a,p,img])=>`<div class="box item" style="background-image:linear-gradient(#10101400 55%,#101014 92%),url(img/${esc(img)})"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="${esc(d.telegram)}">Купить</a></div>`).join('');
  $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
  $('rl').innerHTML=d.rules.map(r=>`<li>${esc(r)}</li>`).join('');
 });
