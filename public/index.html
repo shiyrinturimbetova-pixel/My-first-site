@@ -1,59 +1,87 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LostCS.uz — серверы Counter-Strike 1.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#08080b;--card:#141419;--red:#d21534;--silver:#d5dae2;--muted:#9aa0ab}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:#f3f4f6;font:16px/1.5 'Exo 2',sans-serif}
-main,header,footer{max-width:1180px;margin:auto;padding:16px}
-a{color:var(--silver);text-decoration:none}
-header,nav,.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.logo{font-size:30px;font-weight:900;color:var(--silver)}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.card{background:var(--card);border:1px solid #30323a;border-radius:14px;padding:20px}
-.btn{display:inline-block;border:0;border-radius:8px;padding:11px 20px;background:var(--red);color:#fff;font:600 15px 'Exo 2';cursor:pointer;box-shadow:0 0 18px #d2153466}
-.ghost{background:#2a2c34;box-shadow:none}
-.hero{min-height:480px;border-radius:18px;border:1px solid #68192a;display:flex;align-items:center;padding:32px;background:center right/cover;text-shadow:0 2px 10px #000}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 16px;font-weight:900;max-width:560px}
-h2{margin:40px 0 16px;border-left:4px solid var(--red);padding-left:12px}
-.muted{color:var(--muted)}.price{font-size:28px;font-weight:900}
-.news{padding:0;overflow:hidden}.news img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:right}.news div{padding:0 20px 20px}
-.join{min-height:520px;background:url(img/join.jpg) center bottom/cover;margin-top:40px;text-align:center}
+body{margin:0;color:#f3f4f6;font:15px/1.5 'Exo 2',sans-serif;background:linear-gradient(#08080bdd,#08080bf2),url(img/event.jpg) center/cover fixed #08080b}
+a{color:inherit;text-decoration:none}h2{margin:12px 0 0;font-size:22px}h3{margin:0}
+.wrap{max-width:1280px;margin:auto;padding:16px;display:grid;gap:16px}
+.box{background:linear-gradient(160deg,#1d1d24ee,#101014ee);border:1px solid #d5dae22e;border-radius:22px;padding:16px;min-width:0}
+.flex{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.btn{display:inline-block;border:0;border-radius:40px;padding:11px 22px;background:linear-gradient(#ee2746,#9d0c24);color:#fff;font:600 14px 'Exo 2';cursor:pointer;box-shadow:0 0 20px #d2153466}
+.silver{background:linear-gradient(#f2f4f8,#9da4b0);color:#14141a;box-shadow:none}
+.muted{color:#9aa0ab}.logo{font-size:30px;font-weight:900;color:#d5dae2}
+.top{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.hero{min-height:440px;display:flex;align-items:center;padding:36px;background:right center/cover;text-shadow:0 2px 10px #000}
+h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#2a1218;border-radius:16px;padding:16px 8px;text-align:center;font-weight:600}
+.srv{background:#22222a;border-radius:16px;padding:12px;margin-top:10px}
+.bar{height:6px;background:#3a3c45;border-radius:9px;margin:8px 0}.bar i{display:block;height:100%;border-radius:9px;background:#ee2746}
+.ring{width:130px;height:130px;border-radius:50%;margin:14px auto 0;display:grid;place-items:center}
+.ring b{width:108px;height:108px;border-radius:50%;background:#15151a;display:grid;place-items:center;font-size:24px}
+.main{display:grid;gap:16px;grid-template-columns:280px minmax(0,1fr);align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.promo{display:block;min-height:120px;background:right center/cover;padding:20px}
+.shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.item{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:center top/cover}
+.item b{font-size:22px}
+.news{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.news img{flex:1 1 220px;max-width:300px;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:right;border-radius:14px}
+.news div{flex:2 1 220px}
+@media(max-width:850px){.top,.main{grid-template-columns:minmax(0,1fr)}.main aside{order:2}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:9}
-</style></head><body><canvas id="snow"></canvas>
-<header><a class="logo" href="#">LOST<span style="color:var(--red)">CS</span>.UZ</a><nav><a href="#servers">Серверы</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#rules">Правила</a><a class="btn tg">Telegram</a></nav></header>
-<main>
-<section class="hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny" class="muted"></p></div></section>
-<h2 id="servers">Наши серверы</h2><div class="grid" id="list"><p class="muted">Проверяем серверы…</p></div>
-<h2 id="shop">Магазин привилегий</h2><div class="grid" id="prices"></div>
-<h2 id="news">Новости</h2><div class="grid" id="posts"></div>
-<h2 id="rules">Правила</h2><ol class="card" id="rl" style="padding-left:40px"></ol>
-<section class="card join"><h2 style="border:0">Присоединяйся к LostCS</h2><a class="btn tg">Перейти в Telegram</a></section>
-</main><footer class="muted">© 2026 LostCS.uz</footer>
+</style></head><body><canvas id="snow"></canvas><div class="wrap">
+<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><a class="btn tg">Telegram</a></header>
+<nav class="box flex"><a class="btn" href="#">Главная</a><a class="btn silver" href="#shop">Магазин</a><a class="btn silver" href="#news">Новости</a><a class="btn silver" href="#rules">Правила</a></nav>
+<div class="top">
+<section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
+<section class="box"><div class="tiles"><a class="tile" href="#shop">Магазин</a><a class="tile" href="#rules">Правила</a><a class="tile tg">Поддержка</a></div>
+<div id="list"><p class="muted">Проверяем серверы…</p></div>
+<div class="ring" id="ring"><b id="total">—</b></div><p class="muted" style="text-align:center;margin:6px">Общий онлайн на серверах</p></section>
+</div>
+<div class="main">
+<aside class="col">
+<a class="box promo tg" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/join.jpg)"><h3>Мы в Telegram</h3><span class="muted">Чат игроков</span></a>
+<a class="box promo" href="#shop" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/vip.jpg)"><h3>Привилегии</h3><span class="muted">Выбери статус</span></a>
+<a class="box promo" href="#news" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/event.jpg)"><h3>Новый год</h3><span class="muted">События</span></a>
+</aside>
+<main class="col">
+<h2 id="shop">Магазин привилегий</h2><div class="shop" id="prices"></div>
+<h2 id="news">Последние новости</h2><div class="col" id="posts"></div>
+<h2 id="rules">Правила</h2><ol class="box" id="rl" style="padding-left:40px;margin:0"></ol>
+</main></div>
+<footer class="box flex between" style="align-items:flex-start;padding:28px"><div style="max-width:380px"><div class="logo">LOSTCS.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6: Public и ClanWar.</p></div>
+<div><h3>Навигация</h3><a href="#">Главная</a><br><a href="#shop">Магазин</a><br><a href="#news">Новости</a></div>
+<div><h3>Информация</h3><a href="#rules">Правила</a><br><a class="tg">Поддержка</a></div><div class="muted">© 2026 LostCS.uz</div></footer>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах LostCS.','К серверам','#servers'],
-['vip.jpg','Привилегии для своих','Admin, Sponsor и Premium.','В магазин','#shop'],
-['event.jpg','Новогодние события','Все анонсы — в новостях.','Читать новости','#news']];
+const shade=i=>`linear-gradient(90deg,#08080bee 20%,#08080b11 70%),url(img/${i})`;
+const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах LostCS.','В магазин','#shop'],['vip.jpg','Привилегии для своих','Admin, Sponsor и Premium.','Выбрать','#shop'],['event.jpg','Новогодние события','Все анонсы в новостях.','Читать','#news'],['server.jpg','Наши серверы','Public и ClanWar.','Правила','#rules']];
 let n=0;
-function slide(){const [img,t,p,b,h]=slides[n++%slides.length];$('hero').style.backgroundImage=`linear-gradient(90deg,#08080bee 25%,#08080b22 70%),url(img/${img})`;$('title').textContent=t;$('text').textContent=p;$('cta').textContent=b;$('cta').href=h}
+function slide(){const [i,t,p,b,h]=slides[n++%slides.length];$('hero').style.backgroundImage=shade(i);$('title').textContent=t;$('text').textContent=p;$('cta').textContent=b;$('cta').href=h}
 slide();setInterval(slide,6000);
 $('ny').textContent='До Нового года дней: '+Math.max(0,Math.ceil((new Date(2027,0,1)-Date.now())/864e5));
 fetch('data.json').then(r=>r.json()).then(d=>{
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
- $('prices').innerHTML=d.shop.map(([a,p])=>`<div class="card"><b>${esc(a)}</b><div class="price">${esc(p)}</div><a class="btn" target="_blank" rel="noopener" href="${esc(d.telegram)}">Купить в Telegram</a></div>`).join('');
- $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="card news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p></div></article>`).join('');
+ const pics=['hero.jpg','event.jpg','vip.jpg','join.jpg'];
+ $('prices').innerHTML=d.shop.map(([a,p],k)=>`<div class="box item" style="background-image:linear-gradient(#10101400 30%,#101014 85%),url(img/${pics[k%4]});background-position:${k%4==3?'center':'72%'} top"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="${esc(d.telegram)}">Купить</a></div>`).join('');
+ $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
  $('rl').innerHTML=d.rules.map(r=>`<li>${esc(r)}</li>`).join('');
 });
 async function servers(){
- try{const list=await (await fetch('api/servers')).json();
- $('list').innerHTML=list.map(s=>`<div class="card"><h3>${esc(s.name)}</h3><p class="muted">${s.online?`Карта: ${esc(s.map)}<br>Игроки: ${s.players} / ${s.max}`:'Нет ответа от сервера'}<br>${s.address}</p><div class="row"><a class="btn" href="steam://connect/${s.address}">Подключиться</a><button class="btn ghost" data-ip="${s.address}">Копировать IP</button></div></div>`).join('');
+ try{const list=await (await fetch('api/servers')).json();let on=0,max=0;
+ $('list').innerHTML=list.map(s=>{if(s.online){on+=s.players;max+=s.max}return `<div class="srv"><b>${esc(s.name)}</b><div class="bar"><i style="width:${s.online&&s.max?s.players/s.max*100:0}%"></i></div><div class="muted">${s.online?`${s.players}/${s.max}, ${esc(s.map)}`:'Нет ответа'}<br>${s.address}</div><div class="flex" style="margin-top:8px"><a class="btn" href="steam://connect/${s.address}">Играть</a><button class="btn silver" data-ip="${s.address}">Копировать IP</button></div></div>`}).join('');
+ $('total').textContent=max?`${on} / ${max}`:'—';
+ $('ring').style.background=`conic-gradient(#ee2746 ${max?on/max*100:0}%,#3a3c45 0)`;
  }catch{$('list').textContent='Не удалось загрузить статус. Обновите страницу.'}
 }
 servers();setInterval(servers,30000);
 $('list').onclick=async e=>{const b=e.target.closest('[data-ip]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.ip);b.textContent='IP скопирован'}catch{b.textContent=b.dataset.ip}};
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const c=$('snow'),x=c.getContext('2d'),f=Array.from({length:70},()=>[Math.random(),Math.random(),1+Math.random()*2]);
+ const c=$('snow'),x=c.getContext('2d'),f=Array.from({length:80},()=>[Math.random(),Math.random(),1+Math.random()*2]);
  (function draw(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#d5dae2aa';for(const p of f){p[1]=(p[1]+p[2]/2000)%1;x.beginPath();x.arc(p[0]*c.width,p[1]*c.height,p[2],0,7);x.fill()}requestAnimationFrame(draw)})();
 }
 </script></body></html>
