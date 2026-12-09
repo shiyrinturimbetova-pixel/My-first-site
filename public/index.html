@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LostCS.uz — серверы Counter-Strike 1.6</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSIMPERIA.UZ — серверы Counter-Strike 1.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -82,12 +82,12 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <button id="mp">Профиль</button><a class="tg red">Наш Telegram</a><button id="mo">Выйти</button></div></div>
 <div id="gate"><div class="hero-img"></div><form id="auth">
 <div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
-<h2 class="logo">LOST<span style="color:#ee2746">CS</span>.UZ</h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
+<h2 class="logo">CS<span style="color:#ee2746">IMPERIA</span>.UZ</h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
 <input id="em" type="email" required placeholder="Email" autocomplete="email">
 <input id="pw" type="password" required minlength="8" placeholder="Пароль (от 8 символов)" autocomplete="current-password">
 <button class="on" id="go">Войти в аккаунт</button><p id="err" role="status"></p></form></div>
 <div class="wrap">
-<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
+<header class="flex between"><a class="logo" href="#">CS<span style="color:#ee2746">IMPERIA</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
 <nav class="box flex"><a class="btn" href="#">Главная</a><a class="btn silver" href="#shop">Магазин</a><a class="btn silver" href="#news">Новости</a><a class="btn silver" href="#rules">Правила</a></nav>
 <div class="top">
 <section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
@@ -108,15 +108,15 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <h2 id="chat">Чат игроков</h2><section class="box"><div id="msgs"></div><form id="cf"><input id="ct" maxlength="300" placeholder="Напишите сообщение…" autocomplete="off"><button class="btn">Отправить</button></form><p class="muted" id="cerr" role="status"></p></section>
 <h2 id="rules">Правила</h2><ol class="box" id="rl" style="padding-left:40px;margin:0"></ol>
 </main></div>
-<footer class="box flex between" style="align-items:flex-start;padding:28px"><div style="max-width:380px"><div class="logo">LOSTCS.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6: Public и ClanWar.</p></div>
+<footer class="box flex between" style="align-items:flex-start;padding:28px"><div style="max-width:380px"><div class="logo">CSIMPERIA.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6: Public и ClanWar.</p></div>
 <div><h3>Навигация</h3><a href="#">Главная</a><br><a href="#shop">Магазин</a><br><a href="#news">Новости</a></div>
-<div><h3>Информация</h3><a href="#rules">Правила</a><br><a class="tg">Поддержка</a></div><div class="muted">© 2026 LostCS.uz</div></footer>
+<div><h3>Информация</h3><a href="#rules">Правила</a><br><a class="tg">Поддержка</a></div><div class="muted">© 2026 CSIMPERIA.UZ</div></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shade=i=>`linear-gradient(90deg,#08080bee 20%,#08080b11 70%),url(img/${i})`;
-const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах LostCS.','В магазин','#shop'],['vip.jpg','Привилегии для своих','Админ, Спонсор, Gold и Premium VIP.','Выбрать','#shop'],['event.jpg','Новогодние события','Все анонсы в новостях.','Читать','#news'],['server.jpg','Наши серверы','Public и ClanWar.','Правила','#rules']];
+const slides=[['hero.jpg','Играй. Соревнуйся. Побеждай.','Новый год на серверах CSIMPERIA.','В магазин','#shop'],['vip.jpg','Привилегии для своих','Админ, Спонсор, Gold и Premium VIP.','Выбрать','#shop'],['event.jpg','Новогодние события','Все анонсы в новостях.','Читать','#news'],['server.jpg','Наши серверы','Public и ClanWar.','Правила','#rules']];
 let n=0;
 function slide(){const [i,t,p,b,h]=slides[n++%slides.length];$('hero').style.backgroundImage=shade(i);$('title').textContent=t;$('text').textContent=p;$('cta').textContent=b;$('cta').href=h}
 slide();setInterval(slide,6000);
