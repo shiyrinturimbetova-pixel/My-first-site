@@ -58,12 +58,26 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 .bulb::after{content:'';position:absolute;left:8px;top:-15px;width:2px;height:7px;background:#1b1c22}
 @keyframes tw{from{filter:brightness(.5);box-shadow:0 0 6px 1px var(--c)}to{filter:brightness(1.2);box-shadow:0 0 22px 6px var(--c)}}
 @media(prefers-reduced-motion:reduce){.bulb{animation:none}}
+#burger{display:none;position:fixed;top:60px;right:16px;z-index:20;width:48px;height:48px;padding:0;border:0;border-radius:14px;background:linear-gradient(#ee2746,#9d0c24);box-shadow:0 0 18px #d2153466;cursor:pointer}
+.in #burger{display:block}#burger i{display:block;width:22px;height:3px;margin:5px auto;background:#fff;border-radius:2px}
+.wrap>header{padding-right:64px}
+#menu{position:fixed;inset:0;z-index:30;visibility:hidden;transition:visibility .25s}#menu.open{visibility:visible}
+#menu .bg{position:absolute;inset:0;background:#000a;opacity:0;transition:opacity .25s}#menu.open .bg{opacity:1}
+#menu .pn{position:absolute;top:0;right:0;height:100%;width:min(300px,82vw);padding:20px;display:flex;flex-direction:column;gap:8px;background:#101014;border-left:1px solid #d5dae244;transform:translateX(100%);transition:transform .25s;overflow-y:auto}
+#menu.open .pn{transform:none}
+#menu .pn a,#menu .pn button{display:block;width:100%;text-align:left;padding:14px;border:0;border-radius:12px;background:#1b1b21;color:#fff;font:600 16px 'Exo 2',sans-serif;cursor:pointer}
+#menu .pn .red{background:linear-gradient(#ee2746,#9d0c24)}
+@media(prefers-reduced-motion:reduce){#menu .pn,#menu .bg{transition:none}}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><div class="avas" id="avas"></div>
 <label>Ник в игре<input id="nick" maxlength="32"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
 <button class="btn" id="saveP">Сохранить</button><hr>
 <label>Новый пароль<input id="np" type="password" autocomplete="new-password"></label><button class="btn silver" id="savePw">Сменить пароль</button>
 <p id="pmsg" role="status"></p><button class="btn" id="out">Выйти из аккаунта</button></dialog>
+<button id="burger" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i><i></i></button>
+<div id="menu"><div class="bg"></div><div class="pn" role="dialog" aria-label="Меню"><button id="mx">✕ Закрыть</button>
+<a href="#">Главная</a><a href="#servers">Серверы</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#chat">Чат игроков</a><a href="#rules">Правила</a>
+<button id="mp">Профиль</button><a class="tg red">Наш Telegram</a><button id="mo">Выйти</button></div></div>
 <div id="gate"><div class="hero-img"></div><form id="auth">
 <div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
 <h2 class="logo">LOST<span style="color:#ee2746">CS</span>.UZ</h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
@@ -172,4 +186,9 @@ function garland(){const W=innerWidth,Y=x=>13+13*Math.abs(Math.sin(x/138*Math.PI
  for(let k=0,x=20;x<W+20;k++,x+=46)b+=`<i class="bulb" style="left:${x}px;top:${(Y(x)+9).toFixed(1)}px;--c:${C[k%4]};animation-delay:${(k*0.43%1.6).toFixed(2)}s"></i>`;
  $('lights').innerHTML=`<svg aria-hidden="true"><path d="${d}" fill="none" stroke="#1b1c22" stroke-width="3"/><path d="${d}" fill="none" stroke="#f4f6fa" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 14" transform="translate(0,-2)" opacity=".9"/></svg>`+b}
 garland();addEventListener('resize',garland);
+const menu=$('menu');function tog(o){menu.classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o)}
+$('burger').onclick=()=>tog(true);menu.querySelector('.bg').onclick=()=>tog(false);$('mx').onclick=()=>tog(false);
+menu.onclick=e=>{if(e.target.closest('a[href^="#"]'))tog(false)};
+$('mp').onclick=()=>{tog(false);$('me').click()};$('mo').onclick=()=>$('out').click();
+addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)});
 </script></body></html>
