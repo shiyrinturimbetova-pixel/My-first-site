@@ -1,0 +1,28 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LostCS admin</title>
+<style>body{margin:auto;max-width:640px;padding:16px;background:#0b0b0e;color:#eee;font:15px system-ui}input,textarea,button{width:100%;box-sizing:border-box;margin:6px 0 14px;padding:11px;border-radius:8px;border:1px solid #444;background:#17171c;color:#eee;font:inherit}button{background:#c8102e;border:0;font-weight:700}textarea{min-height:150px}</style></head><body>
+<h1>LostCS admin</h1>
+<div id="login">Email<input id="email" type="email">Parol<input id="pass" type="password"><button id="in">Kirish</button></div>
+<div id="panel" hidden>Kanal havolasi<input id="telegram">Sotuvchi username (@ belgisiz)<input id="seller">
+Adminliklar: nom | narx | rasm<textarea id="shop"></textarea>Yangiliklar: rasm | sarlavha | matn<textarea id="news"></textarea>Qoidalar: har qatorda bittadan<textarea id="rules"></textarea><button id="save">Saqlash</button>
+<hr>Yangi parol (kamida 10 belgi)<input id="np" type="password"><button id="chg">Parolni almashtirish</button></div>
+<p id="msg" role="status"></p>
+<script>
+const URL_='https://zoamslphjjovnowpcate.supabase.co',KEY='sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI',$=i=>document.getElementById(i);let token;
+async function api(path,method='GET',body){
+ const r=await fetch(URL_+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw Error(j.msg||j.message||j.error_description||r.status);return j}
+const say=t=>$('msg').textContent=t;
+const rows=id=>$(id).value.split('\n').map(l=>l.trim()).filter(Boolean);
+const table=id=>rows(id).map(l=>{const c=l.split('|').map(x=>x.trim());if(c.length!==3)throw Error('Qatorda 3 ta qism boʻlsin: '+l);return c});
+const run=f=>async()=>{try{say('Kutib turing…');await f()}catch(e){say('Xato: '+e.message)}};
+$('in').onclick=run(async()=>{
+ token=(await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('pass').value})).access_token;
+ const d=(await api('/rest/v1/site?id=eq.1&select=data'))[0].data;
+ $('telegram').value=d.telegram;$('seller').value=d.seller;
+ for(const k of ['shop','news'])$(k).value=d[k].map(r=>r.join(' | ')).join('\n');
+ $('rules').value=d.rules.join('\n');$('login').hidden=true;$('panel').hidden=false;say('')});
+$('save').onclick=run(async()=>{
+ const data={telegram:$('telegram').value.trim(),seller:$('seller').value.trim().replace('@',''),shop:table('shop'),news:table('news'),rules:rows('rules')};
+ const r=await api('/rest/v1/site?id=eq.1','PATCH',{data});if(!r.length)throw Error('ruxsat yoʻq');say('Saqlandi')});
+$('chg').onclick=run(async()=>{if($('np').value.length<10)throw Error('parol qisqa');await api('/auth/v1/user','PUT',{password:$('np').value});$('np').value='';say('Parol almashtirildi')});
+</script></body></html>
