@@ -70,6 +70,9 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 @media(prefers-reduced-motion:reduce){#menu .pn,#menu .bg{transition:none}}
 .who{display:flex;gap:10px;align-items:center;background:#1b1b21;border-radius:12px;padding:8px}.who img{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .who .adm{color:#ee2746}.lst{display:grid;gap:8px;max-height:230px;overflow-y:auto;margin-top:12px}.cnt{background:#ee2746;border-radius:10px;padding:2px 12px;font-weight:700}
+[hidden]{display:none!important}
+.tag{display:inline-block;padding:2px 12px;margin-bottom:12px;border-radius:10px;background:#3a1119;color:#ff7a8c;font-size:12px;font-weight:700}
+.promo{min-height:130px}.promo h3{font-size:19px}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><div class="avas" id="avas"></div>
 <label>Ник в игре<input id="nick" maxlength="32"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
@@ -89,6 +92,7 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <div class="wrap">
 <header class="flex between"><a class="logo" href="#">CS<span style="color:#ee2746">IMPERIA</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
 <nav class="box flex"><a class="btn" href="#">Главная</a><a class="btn silver" href="#shop">Магазин</a><a class="btn silver" href="#news">Новости</a><a class="btn silver" href="#rules">Правила</a></nav>
+<section id="oops" class="box" hidden style="text-align:center;padding:64px 16px"><svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Страница не найдена"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee2746"/><stop offset="1" stop-color="#9d0c24"/></linearGradient></defs><path d="M15 92V48C15 28 31 12 50 12s35 16 35 36v44l-12-10-11 10-12-10-12 10-11-10z" fill="url(#gh)"/><circle cx="38" cy="46" r="6" fill="#101014"/><circle cx="62" cy="46" r="6" fill="#101014"/></svg><h2 style="border:0;padding:0;color:#ee2746">Что-то пошло не так…</h2><p class="muted">Похоже, мы не смогли найти данную страницу. Раздел скоро откроется.</p><a class="btn" href="#">На главную</a></section>
 <div class="top">
 <section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
 <section class="box"><div class="tiles"><a class="tile" href="#shop">Магазин</a><a class="tile" href="#rules">Правила</a><a class="tile tg">Поддержка</a></div>
@@ -96,11 +100,7 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <div class="ring" id="ring"><b id="total">—</b></div><p class="muted" style="text-align:center;margin:6px">Общий онлайн на серверах</p></section>
 </div>
 <div class="main">
-<aside class="col">
-<a class="box promo tg" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/join.jpg)"><h3>Мы в Telegram</h3><span class="muted">Чат игроков</span></a>
-<a class="box promo" href="#shop" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/vip.jpg)"><h3>Привилегии</h3><span class="muted">Выбери статус</span></a>
-<a class="box promo" href="#news" style="background-image:linear-gradient(90deg,#101014,#10101400),url(img/event.jpg)"><h3>Новый год</h3><span class="muted">События</span></a>
-</aside>
+<aside class="col"><a class="box promo " href="#oops" style="background-image:linear-gradient(90deg,#101014 38%,#10101400),url(img/vip.jpg)"><span class="tag">POPULAR</span><h3>Открытие кейсов</h3><span class="muted">Испытай свою удачу</span></a><a class="box promo " href="#oops" style="background-image:linear-gradient(90deg,#101014 38%,#10101400),url(img/rank3.jpg)"><span class="tag">POPULAR</span><h3>Награды за посещение</h3><span class="muted">Посещайте нас чаще!</span></a><a class="box promo tg" href="#" style="background-image:linear-gradient(90deg,#101014 38%,#10101400),url(img/join.jpg)"><span class="tag">CHAT</span><h3>Беседа в телеграм</h3><span class="muted">Чат игроков</span></a><a class="box promo " href="#oops" style="background-image:linear-gradient(90deg,#101014 38%,#10101400),url(img/rank4.jpg)"><span class="tag">CLIENT</span><h3>Наша сборка CS1.6</h3><span class="muted">Удобный клиент для игры</span></a></aside>
 <main class="col">
 <h2 id="shop">Магазин привилегий</h2><div class="shop" id="prices"></div>
 <h2 id="news">Последние новости</h2><div class="col" id="posts"></div>
@@ -200,4 +200,7 @@ $('burger').onclick=()=>tog(true);menu.querySelector('.bg').onclick=()=>tog(fals
 menu.onclick=e=>{if(e.target.closest('a[href^="#"]'))tog(false)};
 $('mp').onclick=()=>{tog(false);$('me').click()};$('mo').onclick=()=>$('out').click();
 addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)});
+function route(){const o=location.hash==='#oops';$('oops').hidden=!o;document.querySelector('.top').hidden=o;document.querySelector('.main').hidden=o;
+ if(o)scrollTo(0,0);else if(location.hash.length>1){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
+addEventListener('hashchange',route);route();
 </script></body></html>
