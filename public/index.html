@@ -20,7 +20,7 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 .bar{height:6px;background:#3a3c45;border-radius:9px;margin:8px 0}.bar i{display:block;height:100%;border-radius:9px;background:#ee2746}
 .ring{width:130px;height:130px;border-radius:50%;margin:14px auto 0;display:grid;place-items:center}
 .ring b{width:108px;height:108px;border-radius:50%;background:#15151a;display:grid;place-items:center;font-size:24px}
-.main{display:grid;gap:16px;grid-template-columns:280px minmax(0,1fr);align-items:start}
+.main{display:grid;gap:16px;grid-template-columns:320px minmax(0,1fr);align-items:start}
 .col{display:grid;gap:16px;min-width:0}
 .promo{display:block;min-height:120px;background:right center/cover;padding:20px}
 .shop{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -88,6 +88,11 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.sw .sel{border-color:#fff}
 #prof{max-height:92vh;overflow-y:auto}#prof label{display:block;margin-top:6px}#prof label.btn{display:inline-block;cursor:pointer;margin:4px 0 10px}#prof input[type=color]{height:44px;padding:2px}
 .msg time{margin-left:8px}
+.don{gap:12px;padding:12px;border-radius:16px;background:#22222a;border:1px solid #30323a}
+.don img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}.don .t{min-width:0;flex:1}
+.don{flex-wrap:wrap}.don .t{flex:1 1 90px}.don .n{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:5px 10px;font-size:12px!important;border:1px solid #ee2746;border-radius:22px;font-weight:700;font-size:13px;color:#fff;background:#ee27461a;white-space:nowrap}
+.coin{width:14px;height:14px;border-radius:50%;border:3px solid #ff9f43;display:inline-block}
+#donl{gap:10px;max-height:460px}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><p class="muted">Имя, дата рождения и Steam ID видны только вам и администратору.</p>
 <b>Аватар</b><div class="avas" id="avas"></div><label class="btn silver">Загрузить свой аватар<input id="upl" type="file" accept="image/*" hidden></label>
@@ -144,7 +149,7 @@ function render(d){
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
  $('prices').innerHTML=d.shop.map(([a,p,img])=>`<div class="box item" style="background-image:linear-gradient(#10101400 55%,#101014 92%),url(img/${esc(img)})"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="https://t.me/${esc(d.seller||'well_org')}?text=${encodeURIComponent('Здравствуйте! Хочу купить '+a+' ('+p+')')}">Купить</a></div>`).join('');
  $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
- $('donl').innerHTML=(d.donors||[]).map(([n,a],i)=>{const v=Number(String(a).replace(/\s/g,''));return `<div class="don"><span class="rk rk${i+1}">${i+1}</span><b>${esc(n)}</b><span class="n">${isNaN(v)?esc(a):v.toLocaleString('ru-RU')+' UZS'}</span></div>`}).join('')||'<p class="muted">Список пока пуст</p>';
+ drawDonors(d.donors||[]);
  $('rl').innerHTML=d.rules.map(r=>`<li>${esc(r)}</li>`).join('');
 }
 async function servers(){
@@ -184,6 +189,10 @@ const pill=(n,c)=>`<span class="pill2" style="--nc:${col(c)}">${esc(n)}</span>`;
 const nk=(n,c,adm)=>pill(n,c)+`<span class="role ${adm?'adm':''}">${adm?'Админ':'Игрок'}</span>`;
 const wl=a=>a.map(u=>`<div class="who"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${nk(u.nick,u.nick_color,u.is_admin)}</div></div>`).join('');
 const dt=x=>new Date(x).toLocaleString('ru',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+async function drawDonors(list){let map={};
+ try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin&limit=1000',null,await tok())).forEach(u=>map[u.nick.toLowerCase()]=u)}catch{}
+ $('donl').innerHTML=list.map(([n,a],i)=>{const u=map[String(n).toLowerCase()]||{},v=Number(String(a).replace(/\s/g,''));
+  return `<div class="don"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt=""><div class="t">${pill(n,u.nick_color)}<span class="role ${u.is_admin?'adm':''}">${u.is_admin?'Админ':'Игрок'}</span></div><span class="n"><i class="coin"></i>${isNaN(v)?esc(a):v.toLocaleString('ru-RU')} UZS</span></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
 async function loadEvents(){try{const rows=await call('/rest/v1/presence?select=nick,nick_color,avatar,first_seen&order=first_seen.desc&limit=5',null,await tok());
  $('evl').innerHTML=rows.map(u=>`<div class="ev"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${pill(u.nick,u.nick_color)}<p>Зарегистрирован новый пользователь</p><small class="muted">${dt(u.first_seen)}</small></div></div>`).join('')||'<div class="empty">Событий пока нет</div>'}catch{}}
 async function beat(){try{await fetch(API+'/rest/v1/rpc/heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:'{}'});await loadPresence()}catch{}}
