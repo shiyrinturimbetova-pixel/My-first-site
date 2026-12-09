@@ -1,7 +1,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), dgram = require('dgram');
 const SERVERS = [
-  { name: 'LostCS Public', host: '195.158.4.108', port: 27043 },
-  { name: 'LostCS ClanWar #1', host: '195.158.4.108', port: 27049 }
+  { name: 'CSIMPERIA Public', host: '195.158.4.108', port: 27043 },
+  { name: 'CSIMPERIA ClanWar #1', host: '195.158.4.108', port: 27049 }
 ];
 
 function parse(buf) {
