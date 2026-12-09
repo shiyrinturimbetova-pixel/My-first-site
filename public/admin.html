@@ -4,7 +4,7 @@
 <div id="login">Email<input id="email" type="email">Parol<input id="pass" type="password"><button id="in">Kirish</button></div>
 <div id="panel" hidden>Kanal havolasi<input id="telegram">Sotuvchi username (@ belgisiz)<input id="seller">
 Adminliklar: nom | narx | rasm<textarea id="shop"></textarea>Yangiliklar: rasm | sarlavha | matn<textarea id="news"></textarea>Qoidalar: har qatorda bittadan<textarea id="rules"></textarea><button id="save">Saqlash</button>
-<hr>Yangi parol (kamida 10 belgi)<input id="np" type="password"><button id="chg">Parolni almashtirish</button></div>
+<hr>Yangi parol (kamida 10 belgi)<input id="np" type="password"><button id="chg">Parolni almashtirish</button><hr><h2>Chat</h2><button id="lc">Oxirgi xabarlarni koʻrsatish</button><div id="cl"></div></div>
 <p id="msg" role="status"></p>
 <script>
 const URL_='https://zoamslphjjovnowpcate.supabase.co',KEY='sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI',$=i=>document.getElementById(i);let token;
@@ -25,4 +25,7 @@ $('save').onclick=run(async()=>{
  const data={telegram:$('telegram').value.trim(),seller:$('seller').value.trim().replace('@',''),shop:table('shop'),news:table('news'),rules:rows('rules')};
  const r=await api('/rest/v1/site?id=eq.1','PATCH',{data});if(!r.length)throw Error('ruxsat yoʻq');say('Saqlandi')});
 $('chg').onclick=run(async()=>{if($('np').value.length<10)throw Error('parol qisqa');await api('/auth/v1/user','PUT',{password:$('np').value});$('np').value='';say('Parol almashtirildi')});
+$('lc').onclick=run(async()=>{const rows=await api('/rest/v1/chat?select=id,nick,body&order=id.desc&limit=30');$('cl').textContent='';
+ rows.forEach(m=>{const d=document.createElement('div');d.textContent=m.nick+': '+m.body+' ';const b=document.createElement('button');b.style.width='auto';b.textContent='Oʻchirish';
+  b.onclick=run(async()=>{await api('/rest/v1/chat?id=eq.'+m.id,'DELETE');d.remove();say('Oʻchirildi')});d.append(b);$('cl').append(d)});say('')});
 </script></body></html>

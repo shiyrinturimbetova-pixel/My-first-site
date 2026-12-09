@@ -68,6 +68,8 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 #menu .pn a,#menu .pn button{display:block;width:100%;text-align:left;padding:14px;border:0;border-radius:12px;background:#1b1b21;color:#fff;font:600 16px 'Exo 2',sans-serif;cursor:pointer}
 #menu .pn .red{background:linear-gradient(#ee2746,#9d0c24)}
 @media(prefers-reduced-motion:reduce){#menu .pn,#menu .bg{transition:none}}
+.who{display:flex;gap:10px;align-items:center;background:#1b1b21;border-radius:12px;padding:8px}.who img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.who .adm{color:#ee2746}.lst{display:grid;gap:8px;max-height:230px;overflow-y:auto;margin-top:12px}.cnt{background:#ee2746;border-radius:10px;padding:2px 12px;font-weight:700}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><div class="avas" id="avas"></div>
 <label>Ник в игре<input id="nick" maxlength="32"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
@@ -102,6 +104,7 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <main class="col">
 <h2 id="shop">Магазин привилегий</h2><div class="shop" id="prices"></div>
 <h2 id="news">Последние новости</h2><div class="col" id="posts"></div>
+<h2 id="online">Онлайн</h2><section class="grid"><div class="box"><div class="flex between"><div><b>Онлайн</b><br><span class="muted">Прямо сейчас</span></div><span class="cnt" id="onc">0</span></div><div class="lst" id="onl"></div></div><div class="box"><div class="flex between"><div><b>Посетители сайта</b><br><span class="muted">За сегодня</span></div><span class="cnt" id="dayc">0</span></div><div class="lst" id="dayl"></div></div></section>
 <h2 id="chat">Чат игроков</h2><section class="box"><div id="msgs"></div><form id="cf"><input id="ct" maxlength="300" placeholder="Напишите сообщение…" autocomplete="off"><button class="btn">Отправить</button></form><p class="muted" id="cerr" role="status"></p></section>
 <h2 id="rules">Правила</h2><ol class="box" id="rl" style="padding-left:40px;margin:0"></ol>
 </main></div>
@@ -154,13 +157,19 @@ $('auth').onsubmit=async e=>{e.preventDefault();$('err').textContent='Подож
  catch(x){$('err').textContent=(reg?'Не удалось зарегистрироваться: ':'Не удалось войти: ')+x.message}};
 $('out').onclick=()=>{try{localStorage.removeItem('rt')}catch{}location.reload()};
 let sess,exp=0,timer;
+const wl=a=>a.map(u=>`<div class="who"><img src="img/${esc(u.avatar)}" alt=""><b class="${u.is_admin?'adm':''}">${esc(u.nick)}</b><span class="muted">${u.is_admin?'Админ':''}</span></div>`).join('');
+async function beat(){try{await fetch(API+'/rest/v1/rpc/heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:'{}'});await loadPresence()}catch{}}
+async function loadPresence(){const t=new Date();t.setHours(0,0,0,0);
+ const rows=await call('/rest/v1/presence?select=nick,avatar,is_admin,last_seen&last_seen=gte.'+encodeURIComponent(t.toISOString())+'&order=last_seen.desc&limit=200',null,await tok());
+ const ref=Math.max(...rows.map(r=>+new Date(r.last_seen))),on=rows.filter(r=>ref-new Date(r.last_seen)<90000);
+ $('onc').textContent=on.length;$('onl').innerHTML=wl(on)||'<p class="muted">Никого нет</p>';$('dayc').textContent=rows.length;$('dayl').innerHTML=wl(rows)}
 async function tok(){if(Date.now()>exp){const s=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:localStorage.getItem('rt')});sess=s;exp=Date.now()+((s.expires_in||3600)-60)*1000;localStorage.setItem('rt',s.refresh_token)}return sess.access_token}
 async function loadChat(){try{
  const rows=await call('/rest/v1/chat?select=id,nick,avatar,is_admin,body,created_at&order=id.desc&limit=60',null,await tok());
  const b=$('msgs'),down=b.scrollHeight-b.scrollTop-b.clientHeight<60;
  b.innerHTML=rows.reverse().map(m=>`<div class="msg"><img src="img/${esc(m.avatar)}" alt=""><div><b class="${m.is_admin?'adm':''}">${esc(m.nick)}${m.is_admin?' • админ':''}</b><time>${new Date(m.created_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time><p>${esc(m.body)}</p></div></div>`).join('')||'<p class="muted">Сообщений пока нет. Напишите первым!</p>';
  if(down)b.scrollTop=b.scrollHeight}catch{}}
-function startChat(){loadChat();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadChat()},4000)}
+let ptimer;function startChat(){beat();clearInterval(ptimer);ptimer=setInterval(()=>{if(!document.hidden)beat()},30000);loadChat();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadChat()},4000)}
 $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ct').value.trim();if(!t)return;$('cerr').textContent='';
  try{const r=await fetch(API+'/rest/v1/chat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:JSON.stringify({body:t})});
   if(!r.ok)throw Error((await r.json()).message);$('ct').value='';await loadChat();$('msgs').scrollTop=$('msgs').scrollHeight}
