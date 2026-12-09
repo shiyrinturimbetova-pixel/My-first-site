@@ -31,8 +31,21 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 .news div{flex:2 1 220px}
 @media(max-width:850px){.top,.main{grid-template-columns:minmax(0,1fr)}.main aside{order:2}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:9}
-</style></head><body><canvas id="snow"></canvas><div class="wrap">
-<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><a class="btn tg">Telegram</a></header>
+.wrap{display:none}.in .wrap{display:grid}.in #gate{display:none}
+#gate{min-height:100vh;display:flex;flex-wrap:wrap;background:#000}
+#gate .hero-img{flex:1 1 360px;min-height:340px;background:url(img/join.jpg) center 60%/cover;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent)}
+#gate form{flex:0 1 440px;margin:auto;padding:28px;background:#0b0b0e;text-align:center}
+#gate input,#gate button{width:100%;margin-top:12px;padding:15px;border:0;font:600 15px 'Exo 2';color:#fff;background:#17171c;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#gate button{cursor:pointer;text-transform:uppercase}#gate .on{background:linear-gradient(#ee2746,#9d0c24)}
+.tabs{display:flex;gap:8px}
+</style></head><body><canvas id="snow"></canvas><div id="gate"><div class="hero-img"></div><form id="auth">
+<div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
+<h2 class="logo">LOST<span style="color:#ee2746">CS</span>.UZ</h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
+<input id="em" type="email" required placeholder="Email" autocomplete="email">
+<input id="pw" type="password" required minlength="8" placeholder="Пароль (от 8 символов)" autocomplete="current-password">
+<button class="on" id="go">Войти в аккаунт</button><p id="err" role="status"></p></form></div>
+<div class="wrap">
+<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver" id="out">Выйти</button></div></header>
 <nav class="box flex"><a class="btn" href="#">Главная</a><a class="btn silver" href="#shop">Магазин</a><a class="btn silver" href="#news">Новости</a><a class="btn silver" href="#rules">Правила</a></nav>
 <div class="top">
 <section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
@@ -64,12 +77,12 @@ let n=0;
 function slide(){const [i,t,p,b,h]=slides[n++%slides.length];$('hero').style.backgroundImage=shade(i);$('title').textContent=t;$('text').textContent=p;$('cta').textContent=b;$('cta').href=h}
 slide();setInterval(slide,6000);
 $('ny').textContent='До Нового года дней: '+Math.max(0,Math.ceil((new Date(2027,0,1)-Date.now())/864e5));
-fetch('https://zoamslphjjovnowpcate.supabase.co/rest/v1/site?id=eq.1&select=data',{headers:{apikey:'sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI'}}).then(r=>r.json()).then(x=>x[0].data).catch(()=>fetch('data.json').then(r=>r.json())).then(d=>{
+function render(d){
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
  $('prices').innerHTML=d.shop.map(([a,p,img])=>`<div class="box item" style="background-image:linear-gradient(#10101400 55%,#101014 92%),url(img/${esc(img)})"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="https://t.me/${esc(d.seller||'well_org')}?text=${encodeURIComponent('Здравствуйте! Хочу купить '+a+' ('+p+')')}">Купить</a></div>`).join('');
  $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
  $('rl').innerHTML=d.rules.map(r=>`<li>${esc(r)}</li>`).join('');
-});
+}
 async function servers(){
  try{const list=await (await fetch('api/servers')).json();let on=0,max=0;
  $('list').innerHTML=list.map(s=>{if(s.online){on+=s.players;max+=s.max}return `<div class="srv"><b>${esc(s.name)}</b><div class="bar"><i style="width:${s.online&&s.max?s.players/s.max*100:0}%"></i></div><div class="muted">${s.online?`${s.players}/${s.max}, ${esc(s.map)}`:'Нет ответа'}<br>${s.address}</div><div class="flex" style="margin-top:8px"><a class="btn" href="steam://connect/${s.address}">Играть</a><button class="btn silver" data-ip="${s.address}">Копировать IP</button></div></div>`}).join('');
@@ -81,6 +94,24 @@ servers();setInterval(servers,30000);
 $('list').onclick=async e=>{const b=e.target.closest('[data-ip]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.ip);b.textContent='IP скопирован'}catch{b.textContent=b.dataset.ip}};
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const c=$('snow'),x=c.getContext('2d'),f=Array.from({length:80},()=>[Math.random(),Math.random(),1+Math.random()*2]);
- (function draw(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#d5dae2aa';for(const p of f){p[1]=(p[1]+p[2]/2000)%1;x.beginPath();x.arc(p[0]*c.width,p[1]*c.height,p[2],0,7);x.fill()}requestAnimationFrame(draw)})();
+ (function draw(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#d5dae2aa';for(const p of f){p[1]=(p[1]+p[2]/2000)%1;x.font=p[2]*5+'px sans-serif';x.fillText(p[2]>2?'✻':'•',p[0]*c.width,p[1]*c.height)}requestAnimationFrame(draw)})();
 }
+
+const API='https://zoamslphjjovnowpcate.supabase.co',KEY='sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI';let reg=false;
+async function call(path,body,token){
+ const r=await fetch(API+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw Error(j.msg||j.error_description||j.message);return j}
+async function enter(s){
+ if(!s.access_token)throw Error('no session');
+ render((await call('/rest/v1/site?id=eq.1&select=data',null,s.access_token))[0].data);
+ try{localStorage.setItem('rt',s.refresh_token)}catch{}
+ document.body.classList.add('in')}
+function mode(r){reg=r;$('t1').className=r?'':'on';$('t2').className=r?'on':'';$('go').textContent=r?'Зарегистрироваться':'Войти в аккаунт';$('err').textContent=''}
+$('t1').onclick=()=>mode(false);$('t2').onclick=()=>mode(true);
+$('auth').onsubmit=async e=>{e.preventDefault();$('err').textContent='Подождите…';
+ try{await enter(await call(reg?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}));$('pw').value='';$('err').textContent=''}
+ catch(x){$('err').textContent=(reg?'Не удалось зарегистрироваться: ':'Не удалось войти: ')+x.message}};
+$('out').onclick=()=>{try{localStorage.removeItem('rt')}catch{}location.reload()};
+let rt;try{rt=localStorage.getItem('rt')}catch{}
+if(rt)call('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(enter).catch(()=>{});
 </script></body></html>
