@@ -93,6 +93,10 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 .don{flex-wrap:wrap}.don .t{flex:1 1 90px}.don .n{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:5px 10px;font-size:12px!important;border:1px solid #ee2746;border-radius:22px;font-weight:700;font-size:13px;color:#fff;background:#ee27461a;white-space:nowrap}
 .coin{width:14px;height:14px;border-radius:50%;border:3px solid #ff9f43;display:inline-block}
 #donl{gap:10px;max-height:460px}
+.age{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(#ee2746,#9d0c24);flex:none}
+footer a{display:block;color:#9aa0ab;margin-top:6px}footer a:hover{color:#fff}footer h3{margin-bottom:8px}
+.stat{background:#1b1b21;border-radius:16px;padding:14px 18px}.stat b{font-size:26px;display:block}
+details.q{background:#1b1b21;border-radius:14px;padding:14px 16px;margin-bottom:10px}details.q summary{cursor:pointer;font-weight:700}details.q p{margin:10px 0 0;color:#c4c8d0;white-space:pre-line}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><p class="muted">Имя, дата рождения и Steam ID видны только вам и администратору.</p>
 <b>Аватар</b><div class="avas" id="avas"></div><label class="btn silver">Загрузить свой аватар<input id="upl" type="file" accept="image/*" hidden></label>
@@ -104,7 +108,7 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <label>Новый пароль<input id="np" type="password" autocomplete="new-password"></label><button class="btn silver" id="savePw">Сменить пароль</button>
 <p id="pmsg" role="status"></p><button class="btn" id="out">Выйти из аккаунта</button></dialog>
 <div id="menu"><div class="bg"></div><div class="pn" role="dialog" aria-label="Меню"><button id="mx">✕ Закрыть</button>
-<a href="#">Главная</a><a href="#servers">Серверы</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#chat">Чат игроков</a><a href="#rules">Правила</a>
+<a href="#">Главная</a><a href="#servers">Серверы</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#chat">Чат игроков</a><a href="#rules">Правила</a><a href="#admins">Администраторы</a><a href="#faq">Вопросы и ответы</a><a href="#about">О проекте</a>
 <button id="mp">Профиль</button><a class="tg red">Наш Telegram</a><button id="mo">Выйти</button></div></div>
 <div id="gate"><div class="hero-img"></div><form id="auth">
 <div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
@@ -116,6 +120,9 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <header class="flex between"><a class="logo" href="#">CS<span style="color:#ee2746">IMPERIA</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
 <nav class="box flex between navbar"><div class="flex"><a class="round" href="#" aria-label="Главная">⌂</a><a class="pill" href="#shop">Магазин</a><a class="pill" href="#news">Новости</a><a class="pill" href="#chat">Чат</a><a class="pill" href="#events">События</a><a class="pill" href="#rules">Правила</a></div><button id="burger" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i><i></i></button></nav>
 <section id="oops" class="box" hidden style="text-align:center;padding:64px 16px"><svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Страница не найдена"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee2746"/><stop offset="1" stop-color="#9d0c24"/></linearGradient></defs><path d="M15 92V48C15 28 31 12 50 12s35 16 35 36v44l-12-10-11 10-12-10-12 10-11-10z" fill="url(#gh)"/><circle cx="38" cy="46" r="6" fill="#101014"/><circle cx="62" cy="46" r="6" fill="#101014"/></svg><h2 style="border:0;padding:0;color:#ee2746">Что-то пошло не так…</h2><p class="muted">Похоже, мы не смогли найти данную страницу. Раздел скоро откроется.</p><a class="btn" href="#">На главную</a></section>
+<section id="v-admins" class="box" hidden><h2 style="margin-top:0">Администраторы</h2><p class="muted">Команда проекта</p><div class="grid" id="adml"></div><p><a class="btn" href="#">На главную</a></p></section>
+<section id="v-faq" class="box" hidden><h2 style="margin-top:0">Вопросы и ответы</h2><div id="faql"></div><a class="btn" href="#">На главную</a></section>
+<section id="v-about" class="box" hidden><h2 style="margin-top:0">О проекте</h2><p id="abt" style="white-space:pre-line"></p><div class="flex"><a class="btn tg">Наш Telegram</a><a class="btn silver" href="#">На главную</a></div></section>
 <div class="top">
 <section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
 <section class="box"><div class="tiles"><a class="tile" href="#shop">Магазин</a><a class="tile" href="#rules">Правила</a><a class="tile tg">Поддержка</a></div>
@@ -132,9 +139,13 @@ background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-grad
 <h2 id="events">Последние события</h2><section class="box"><div class="flex" style="margin-bottom:12px"><span class="ico">✦</span><div><b>Последние события</b><br><span class="muted">Информационная стена</span></div></div><div class="grid"><div id="evl"></div><div class="box"><div class="flex"><span class="ico">✉</span><div><b>Активность чата</b><br><span class="muted">Последние сообщения</span></div></div><div id="act" style="margin-top:12px"></div></div></div></section>
 <h2 id="rules">Правила</h2><ol class="box" id="rl" style="padding-left:40px;margin:0"></ol>
 </main></div>
-<footer class="box flex between" style="align-items:flex-start;padding:28px"><div style="max-width:380px"><div class="logo">CSIMPERIA.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6: Public и ClanWar.</p></div>
-<div><h3>Навигация</h3><a href="#">Главная</a><br><a href="#shop">Магазин</a><br><a href="#news">Новости</a></div>
-<div><h3>Информация</h3><a href="#rules">Правила</a><br><a class="tg">Поддержка</a></div><div class="muted">© 2026 CSIMPERIA.UZ</div></footer>
+<footer class="box" style="padding:28px"><div class="flex between" style="align-items:flex-start;gap:28px">
+<div style="max-width:360px"><div class="logo">CSIMPERIA.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6. Серверы Public и ClanWar.</p><div class="flex" style="margin-top:12px;flex-wrap:nowrap"><span class="age">18+</span><span class="muted">Возрастное ограничение. Сервис является развлекательным.</span></div></div>
+<div><h3>Навигация</h3><a href="#">Главная</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#chat">Чат</a><a href="#rules">Правила</a></div>
+<div><h3>Проект</h3><a href="#admins">Администраторы</a><a href="#online">Онлайн</a><a href="#events">События</a></div>
+<div><h3>Информация</h3><a href="#faq">Вопросы и ответы</a><a href="#about">О проекте</a><a class="tg">Поддержка</a></div></div>
+<div class="grid" style="margin-top:24px"><div class="stat"><b id="stU">0</b><span class="muted">Пользователей</span></div><div class="stat"><b id="stM">0</b><span class="muted">Сообщений в чате</span></div><div class="stat"><b id="stA">0</b><span class="muted">Администраторов</span></div><div class="stat"><b id="stD">0</b><span class="muted">Донатеров</span></div></div>
+<p class="muted" style="margin-bottom:0">© 2026 CSIMPERIA.UZ</p></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -149,7 +160,7 @@ function render(d){
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
  $('prices').innerHTML=d.shop.map(([a,p,img])=>`<div class="box item" style="background-image:linear-gradient(#10101400 55%,#101014 92%),url(img/${esc(img)})"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="https://t.me/${esc(d.seller||'well_org')}?text=${encodeURIComponent('Здравствуйте! Хочу купить '+a+' ('+p+')')}">Купить</a></div>`).join('');
  $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
- drawDonors(d.donors||[]);
+ drawDonors(d.donors||[]);drawAdmins(d.admins||[]);drawFaq(d.faq);$('abt').textContent=d.about||ABOUT;$('stA').textContent=(d.admins||[]).length;$('stD').textContent=(d.donors||[]).length;
  $('rl').innerHTML=d.rules.map(r=>`<li>${esc(r)}</li>`).join('');
 }
 async function servers(){
@@ -193,9 +204,17 @@ async function drawDonors(list){let map={};
  try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin&limit=1000',null,await tok())).forEach(u=>map[u.nick.toLowerCase()]=u)}catch{}
  $('donl').innerHTML=list.map(([n,a],i)=>{const u=map[String(n).toLowerCase()]||{},v=Number(String(a).replace(/\s/g,''));
   return `<div class="don"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt=""><div class="t">${pill(n,u.nick_color)}<span class="role ${u.is_admin?'adm':''}">${u.is_admin?'Админ':'Игрок'}</span></div><span class="n"><i class="coin"></i>${isNaN(v)?esc(a):v.toLocaleString('ru-RU')} UZS</span></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
+const FAQ=[['Как подключиться к серверу?','На странице серверов нажмите «Копировать IP», откройте консоль в игре и введите: connect и скопированный адрес.'],['Как купить привилегию?','В разделе «Магазин» нажмите «Купить»: откроется чат с продавцом в Telegram.'],['Как изменить ник или аватар?','Откройте «Профиль» в верхней панели: там можно изменить ник, цвет ника, аватар и другие данные.'],['Где правила проекта?','Раздел «Правила» на главной странице.'],['Как связаться с администрацией?','Напишите нам в Telegram: ссылка находится внизу страницы.']];
+const ABOUT='CSIMPERIA.UZ — игровой проект по Counter-Strike 1.6. У нас работают серверы Public и ClanWar, а на сайте можно общаться с игроками и выбирать привилегии.';
+async function pmap(){const m={};try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin&limit=1000',null,await tok())).forEach(u=>m[u.nick.toLowerCase()]=u)}catch{}return m}
+async function drawAdmins(list){const m=await pmap();
+ $('adml').innerHTML=list.map(([n,r],i)=>{const u=m[String(n).toLowerCase()]||{};return `<div class="who"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt="" style="width:56px;height:56px;border-radius:14px"><div>${pill(n,u.nick_color)}<span class="role adm">${esc(r)}</span></div></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
+function drawFaq(f){$('faql').innerHTML=(f&&f.length?f:FAQ).map(([q,a])=>`<details class="q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+async function cnt(t,c){const r=await fetch(API+'/rest/v1/'+t+'?select='+c+'&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+await tok(),Prefer:'count=exact'}});const x=/\/(\d+)$/.exec(r.headers.get('content-range')||'');return x?x[1]:'0'}
+async function loadStats(){try{$('stU').textContent=await cnt('presence','user_id');$('stM').textContent=await cnt('chat','id')}catch{}}
 async function loadEvents(){try{const rows=await call('/rest/v1/presence?select=nick,nick_color,avatar,first_seen&order=first_seen.desc&limit=5',null,await tok());
  $('evl').innerHTML=rows.map(u=>`<div class="ev"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${pill(u.nick,u.nick_color)}<p>Зарегистрирован новый пользователь</p><small class="muted">${dt(u.first_seen)}</small></div></div>`).join('')||'<div class="empty">Событий пока нет</div>'}catch{}}
-async function beat(){try{await fetch(API+'/rest/v1/rpc/heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:'{}'});await loadPresence()}catch{}}
+async function beat(){try{await fetch(API+'/rest/v1/rpc/heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:'{}'});await loadPresence();loadStats()}catch{}}
 async function loadPresence(){const t=new Date();t.setHours(0,0,0,0);
  const rows=await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,last_seen&last_seen=gte.'+encodeURIComponent(t.toISOString())+'&order=last_seen.desc&limit=200',null,await tok());
  const ref=Math.max(...rows.map(r=>+new Date(r.last_seen))),on=rows.filter(r=>ref-new Date(r.last_seen)<90000);
@@ -252,7 +271,9 @@ $('burger').onclick=()=>tog(true);menu.querySelector('.bg').onclick=()=>tog(fals
 menu.onclick=e=>{if(e.target.closest('a[href^="#"]'))tog(false)};
 $('mp').onclick=()=>{tog(false);$('me').click()};$('mo').onclick=()=>$('out').click();
 addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)});
-function route(){const o=location.hash==='#oops';$('oops').hidden=!o;document.querySelector('.top').hidden=o;document.querySelector('.main').hidden=o;
- if(o)scrollTo(0,0);else if(location.hash.length>1){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
+const VIEWS={oops:'oops',admins:'v-admins',faq:'v-faq',about:'v-about'};
+function route(){const h=location.hash.slice(1),v=VIEWS[h];Object.values(VIEWS).forEach(id=>$(id).hidden=id!==v);
+ document.querySelector('.top').hidden=!!v;document.querySelector('.main').hidden=!!v;
+ if(v)scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}}
 addEventListener('hashchange',route);route();
 </script></body></html>
