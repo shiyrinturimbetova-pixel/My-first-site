@@ -41,7 +41,24 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 #prof{width:min(420px,94vw);color:#f3f4f6;background:#101014;border:1px solid #d5dae255;border-radius:20px;padding:22px}#prof::backdrop{background:#000c}
 #prof input{width:100%;margin:4px 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#1b1b21;color:#fff;font:inherit}
 .avas{display:flex;gap:8px;margin:8px 0 14px}.avas button{padding:0;width:56px;height:56px;border-radius:50%;border:3px solid transparent;background:center 20%/cover;cursor:pointer}.avas .sel{border-color:#ee2746}
-</style></head><body><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
+#msgs{height:340px;overflow-y:auto;display:grid;gap:8px;align-content:start}
+.msg{display:flex;gap:10px;background:#1b1b21;border-radius:14px;padding:10px}.msg img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.msg b{color:#d5dae2}.msg .adm{color:#ee2746}.msg time{color:#9aa0ab;font-size:12px;margin-left:6px}.msg p{margin:0;overflow-wrap:anywhere}
+#cf{display:flex;gap:8px;margin-top:10px}#cf input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid #444;background:#1b1b21;color:#fff;font:inherit}
+body{padding-top:58px}
+.logo{position:relative;display:inline-block}
+.logo::before{content:'';position:absolute;left:-12px;top:-22px;width:42px;height:34px;background:url("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M4 30Q9 6 29 4Q26 15 40 28Z' fill='%23d4142f'/%3E%3Crect x='2' y='26' width='40' height='9' rx='4.5' fill='%23f4f6fa'/%3E%3Ccircle cx='31' cy='5' r='5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg)}
+#lights{position:fixed;top:0;left:0;width:100%;height:76px;pointer-events:none;z-index:10}
+#lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bulb{position:absolute;width:18px;height:28px;margin-left:-9px;border-radius:50% 50% 55% 55%/38% 38% 62% 62%;
+background:radial-gradient(ellipse at 34% 28%,#ffffffcc 0 10%,transparent 32%),radial-gradient(circle at 50% 62%,var(--c),color-mix(in srgb,var(--c) 50%,#000));
+box-shadow:0 0 16px 3px var(--c);animation:tw 1.6s infinite alternate}
+.bulb::before{content:'';position:absolute;left:3px;top:-9px;width:12px;height:11px;border-radius:2px 2px 0 0;
+background:repeating-linear-gradient(0deg,#0005 0 2px,#0000 2px 4px),linear-gradient(90deg,#50535b,#d3d7de,#50535b)}
+.bulb::after{content:'';position:absolute;left:8px;top:-15px;width:2px;height:7px;background:#1b1c22}
+@keyframes tw{from{filter:brightness(.5);box-shadow:0 0 6px 1px var(--c)}to{filter:brightness(1.2);box-shadow:0 0 22px 6px var(--c)}}
+@media(prefers-reduced-motion:reduce){.bulb{animation:none}}
+</style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><div class="avas" id="avas"></div>
 <label>Ник в игре<input id="nick" maxlength="32"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
 <button class="btn" id="saveP">Сохранить</button><hr>
@@ -71,6 +88,7 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 <main class="col">
 <h2 id="shop">Магазин привилегий</h2><div class="shop" id="prices"></div>
 <h2 id="news">Последние новости</h2><div class="col" id="posts"></div>
+<h2 id="chat">Чат игроков</h2><section class="box"><div id="msgs"></div><form id="cf"><input id="ct" maxlength="300" placeholder="Напишите сообщение…" autocomplete="off"><button class="btn">Отправить</button></form><p class="muted" id="cerr" role="status"></p></section>
 <h2 id="rules">Правила</h2><ol class="box" id="rl" style="padding-left:40px;margin:0"></ol>
 </main></div>
 <footer class="box flex between" style="align-items:flex-start;padding:28px"><div style="max-width:380px"><div class="logo">LOSTCS.UZ</div><p class="muted">Игровой проект по Counter-Strike 1.6: Public и ClanWar.</p></div>
@@ -111,16 +129,28 @@ async function call(path,body,token,method){
  const r=await fetch(API+path,{method:method||(body?'POST':'GET'),headers:{apikey:KEY,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
  const j=await r.json();if(!r.ok)throw Error(j.msg||j.error_description||j.message);return j}
 async function enter(s){
- if(!s.access_token)throw Error('no session');
+ if(!s.access_token)throw Error('no session');sess=s;exp=Date.now()+((s.expires_in||3600)-60)*1000;
  render((await call('/rest/v1/site?id=eq.1&select=data',null,s.access_token))[0].data);
  try{localStorage.setItem('rt',s.refresh_token)}catch{}
- show(s.user);document.body.classList.add('in')}
+ show(s.user);document.body.classList.add('in');startChat()}
 function mode(r){reg=r;$('t1').className=r?'':'on';$('t2').className=r?'on':'';$('go').textContent=r?'Зарегистрироваться':'Войти в аккаунт';$('err').textContent=''}
 $('t1').onclick=()=>mode(false);$('t2').onclick=()=>mode(true);
 $('auth').onsubmit=async e=>{e.preventDefault();$('err').textContent='Подождите…';
  try{await enter(await call(reg?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}));$('pw').value='';$('err').textContent=''}
  catch(x){$('err').textContent=(reg?'Не удалось зарегистрироваться: ':'Не удалось войти: ')+x.message}};
 $('out').onclick=()=>{try{localStorage.removeItem('rt')}catch{}location.reload()};
+let sess,exp=0,timer;
+async function tok(){if(Date.now()>exp){const s=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:localStorage.getItem('rt')});sess=s;exp=Date.now()+((s.expires_in||3600)-60)*1000;localStorage.setItem('rt',s.refresh_token)}return sess.access_token}
+async function loadChat(){try{
+ const rows=await call('/rest/v1/chat?select=id,nick,avatar,is_admin,body,created_at&order=id.desc&limit=60',null,await tok());
+ const b=$('msgs'),down=b.scrollHeight-b.scrollTop-b.clientHeight<60;
+ b.innerHTML=rows.reverse().map(m=>`<div class="msg"><img src="img/${esc(m.avatar)}" alt=""><div><b class="${m.is_admin?'adm':''}">${esc(m.nick)}${m.is_admin?' • админ':''}</b><time>${new Date(m.created_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time><p>${esc(m.body)}</p></div></div>`).join('')||'<p class="muted">Сообщений пока нет. Напишите первым!</p>';
+ if(down)b.scrollTop=b.scrollHeight}catch{}}
+function startChat(){loadChat();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadChat()},4000)}
+$('cf').onsubmit=async e=>{e.preventDefault();const t=$('ct').value.trim();if(!t)return;$('cerr').textContent='';
+ try{const r=await fetch(API+'/rest/v1/chat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:JSON.stringify({body:t})});
+  if(!r.ok)throw Error((await r.json()).message);$('ct').value='';await loadChat();$('msgs').scrollTop=$('msgs').scrollHeight}
+ catch(x){$('cerr').textContent=x.message}};
 const AV=['rank1.jpg','rank2.jpg','rank3.jpg','rank4.jpg','rank5.jpg'];let user,ava;
 function pick(a){ava=AV.includes(a)?a:AV[0];[...$('avas').children].forEach(b=>b.className=b.dataset.a===ava?'sel':'')}
 function show(u){user=u;const m=u.user_metadata||{};pick(m.avatar);$('ava').src='img/'+ava;$('who').textContent=m.nick||'Профиль';$('mail').textContent=u.email;$('nick').value=m.nick||'';$('utg').value=m.telegram||''}
@@ -130,12 +160,16 @@ $('me').onclick=()=>{show(user);$('pmsg').textContent='';$('prof').showModal()};
 $('close').onclick=()=>$('prof').close();
 async function update(body,done){
  $('pmsg').textContent='Подождите…';
- try{const s=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:localStorage.getItem('rt')});
-  localStorage.setItem('rt',s.refresh_token);
-  show(await call('/auth/v1/user',body,s.access_token,'PUT'));$('pmsg').textContent=done}
+ try{show(await call('/auth/v1/user',body,await tok(),'PUT'));$('pmsg').textContent=done}
  catch(x){$('pmsg').textContent='Ошибка: '+x.message}}
 $('saveP').onclick=()=>update({data:{nick:$('nick').value.trim(),telegram:$('utg').value.trim(),avatar:ava}},'Сохранено');
 $('savePw').onclick=async()=>{if($('np').value.length<8){$('pmsg').textContent='Минимум 8 символов';return}await update({password:$('np').value},'Пароль изменён');$('np').value=''};
 let rt;try{rt=localStorage.getItem('rt')}catch{}
 if(rt)call('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(enter).catch(()=>{});
+
+function garland(){const W=innerWidth,Y=x=>13+13*Math.abs(Math.sin(x/138*Math.PI)),C=['#ee2746','#d5dae2','#ff9f43','#c8102e'];let d='',b='';
+ for(let x=-6;x<W+12;x+=6)d+=(d?'L':'M')+x+' '+Y(x).toFixed(1);
+ for(let k=0,x=20;x<W+20;k++,x+=46)b+=`<i class="bulb" style="left:${x}px;top:${(Y(x)+9).toFixed(1)}px;--c:${C[k%4]};animation-delay:${(k*0.43%1.6).toFixed(2)}s"></i>`;
+ $('lights').innerHTML=`<svg aria-hidden="true"><path d="${d}" fill="none" stroke="#1b1c22" stroke-width="3"/><path d="${d}" fill="none" stroke="#f4f6fa" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 14" transform="translate(0,-2)" opacity=".9"/></svg>`+b}
+garland();addEventListener('resize',garland);
 </script></body></html>
