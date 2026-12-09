@@ -38,14 +38,23 @@ h1{font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin:0;max-width:420px}
 #gate input,#gate button{width:100%;margin-top:12px;padding:15px;border:0;font:600 15px 'Exo 2';color:#fff;background:#17171c;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 #gate button{cursor:pointer;text-transform:uppercase}#gate .on{background:linear-gradient(#ee2746,#9d0c24)}
 .tabs{display:flex;gap:8px}
-</style></head><body><canvas id="snow"></canvas><div id="gate"><div class="hero-img"></div><form id="auth">
+#prof{width:min(420px,94vw);color:#f3f4f6;background:#101014;border:1px solid #d5dae255;border-radius:20px;padding:22px}#prof::backdrop{background:#000c}
+#prof input{width:100%;margin:4px 0 10px;padding:12px;border-radius:10px;border:1px solid #444;background:#1b1b21;color:#fff;font:inherit}
+.avas{display:flex;gap:8px;margin:8px 0 14px}.avas button{padding:0;width:56px;height:56px;border-radius:50%;border:3px solid transparent;background:center 20%/cover;cursor:pointer}.avas .sel{border-color:#ee2746}
+</style></head><body><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
+<p class="muted" id="mail"></p><div class="avas" id="avas"></div>
+<label>Ник в игре<input id="nick" maxlength="32"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
+<button class="btn" id="saveP">Сохранить</button><hr>
+<label>Новый пароль<input id="np" type="password" autocomplete="new-password"></label><button class="btn silver" id="savePw">Сменить пароль</button>
+<p id="pmsg" role="status"></p><button class="btn" id="out">Выйти из аккаунта</button></dialog>
+<div id="gate"><div class="hero-img"></div><form id="auth">
 <div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
 <h2 class="logo">LOST<span style="color:#ee2746">CS</span>.UZ</h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
 <input id="em" type="email" required placeholder="Email" autocomplete="email">
 <input id="pw" type="password" required minlength="8" placeholder="Пароль (от 8 символов)" autocomplete="current-password">
 <button class="on" id="go">Войти в аккаунт</button><p id="err" role="status"></p></form></div>
 <div class="wrap">
-<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver" id="out">Выйти</button></div></header>
+<header class="flex between"><a class="logo" href="#">LOST<span style="color:#ee2746">CS</span>.UZ</a><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
 <nav class="box flex"><a class="btn" href="#">Главная</a><a class="btn silver" href="#shop">Магазин</a><a class="btn silver" href="#news">Новости</a><a class="btn silver" href="#rules">Правила</a></nav>
 <div class="top">
 <section class="box hero" id="hero"><div><h1 id="title"></h1><p id="text"></p><a class="btn" id="cta"></a><p id="ny"></p></div></section>
@@ -98,20 +107,35 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 }
 
 const API='https://zoamslphjjovnowpcate.supabase.co',KEY='sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI';let reg=false;
-async function call(path,body,token){
- const r=await fetch(API+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+async function call(path,body,token,method){
+ const r=await fetch(API+path,{method:method||(body?'POST':'GET'),headers:{apikey:KEY,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
  const j=await r.json();if(!r.ok)throw Error(j.msg||j.error_description||j.message);return j}
 async function enter(s){
  if(!s.access_token)throw Error('no session');
  render((await call('/rest/v1/site?id=eq.1&select=data',null,s.access_token))[0].data);
  try{localStorage.setItem('rt',s.refresh_token)}catch{}
- document.body.classList.add('in')}
+ show(s.user);document.body.classList.add('in')}
 function mode(r){reg=r;$('t1').className=r?'':'on';$('t2').className=r?'on':'';$('go').textContent=r?'Зарегистрироваться':'Войти в аккаунт';$('err').textContent=''}
 $('t1').onclick=()=>mode(false);$('t2').onclick=()=>mode(true);
 $('auth').onsubmit=async e=>{e.preventDefault();$('err').textContent='Подождите…';
  try{await enter(await call(reg?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}));$('pw').value='';$('err').textContent=''}
  catch(x){$('err').textContent=(reg?'Не удалось зарегистрироваться: ':'Не удалось войти: ')+x.message}};
 $('out').onclick=()=>{try{localStorage.removeItem('rt')}catch{}location.reload()};
+const AV=['rank1.jpg','rank2.jpg','rank3.jpg','rank4.jpg','rank5.jpg'];let user,ava;
+function pick(a){ava=AV.includes(a)?a:AV[0];[...$('avas').children].forEach(b=>b.className=b.dataset.a===ava?'sel':'')}
+function show(u){user=u;const m=u.user_metadata||{};pick(m.avatar);$('ava').src='img/'+ava;$('who').textContent=m.nick||'Профиль';$('mail').textContent=u.email;$('nick').value=m.nick||'';$('utg').value=m.telegram||''}
+$('avas').innerHTML=AV.map((a,i)=>`<button type="button" data-a="${a}" aria-label="Аватар ${i+1}" style="background-image:url(img/${a})"></button>`).join('');
+$('avas').onclick=e=>{if(e.target.dataset.a)pick(e.target.dataset.a)};
+$('me').onclick=()=>{show(user);$('pmsg').textContent='';$('prof').showModal()};
+$('close').onclick=()=>$('prof').close();
+async function update(body,done){
+ $('pmsg').textContent='Подождите…';
+ try{const s=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:localStorage.getItem('rt')});
+  localStorage.setItem('rt',s.refresh_token);
+  show(await call('/auth/v1/user',body,s.access_token,'PUT'));$('pmsg').textContent=done}
+ catch(x){$('pmsg').textContent='Ошибка: '+x.message}}
+$('saveP').onclick=()=>update({data:{nick:$('nick').value.trim(),telegram:$('utg').value.trim(),avatar:ava}},'Сохранено');
+$('savePw').onclick=async()=>{if($('np').value.length<8){$('pmsg').textContent='Минимум 8 символов';return}await update({password:$('np').value},'Пароль изменён');$('np').value=''};
 let rt;try{rt=localStorage.getItem('rt')}catch{}
 if(rt)call('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(enter).catch(()=>{});
 </script></body></html>
