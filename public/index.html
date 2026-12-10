@@ -114,6 +114,15 @@ details.q{background:#1b1b21;border-radius:14px;padding:14px 16px;margin-bottom:
 .cat .ico{position:absolute;top:14px;left:14px}.cat b{font-size:20px;line-height:1.2}.cat:hover{border-color:#ee2746}
 .ghost{animation:fl 3s ease-in-out infinite}@keyframes fl{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.ghost{animation:none}}
+#auth .regonly{display:none}#auth.reg .regonly{display:flex}#auth .regonly2{display:none;font-size:12px}#auth.reg .regonly2{display:block}
+.fld{display:flex;margin-top:12px}.fld i{flex:none;width:56px;display:grid;place-items:center;background:linear-gradient(#ee2746,#9d0c24);clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.fld svg{width:22px;height:22px;fill:#fff}#gate .fld input{margin-top:0;text-align:left}
+#boot{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;transition:opacity .4s,visibility .4s}#boot.off{opacity:0;visibility:hidden}
+.bbox{background:#0e0f10;padding:44px 64px;text-align:center;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.logo2{font-size:34px;font-weight:900;color:#d5dae2}.logo2 span{color:#ee2746}
+.ld{height:2px;width:120px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#ee2746,transparent);animation:ld 1.2s ease-in-out infinite}
+@keyframes ld{0%,100%{transform:translateX(-26px);opacity:.3}50%{transform:translateX(26px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ld{animation:none}}
 </style></head><body><div id="lights" aria-hidden="true"></div><canvas id="snow"></canvas><dialog id="prof"><div class="flex between"><h2>Профиль</h2><button class="btn silver" id="close">Закрыть</button></div>
 <p class="muted" id="mail"></p><p class="muted">Имя, дата рождения и Steam ID видны только вам и администратору.</p>
 <b>Аватар</b><div class="avas" id="avas"></div><label class="btn silver">Загрузить свой аватар<input id="upl" type="file" accept="image/*" hidden></label>
@@ -121,19 +130,22 @@ details.q{background:#1b1b21;border-radius:14px;padding:14px 16px;margin-bottom:
 <label>Настоящее имя<input id="rname" maxlength="60"></label><label>Дата рождения<input id="birth" type="date"></label>
 <label>Steam ID<input id="steam" maxlength="40" placeholder="STEAM_0:1:12345 или 17 цифр"></label><label>Telegram<input id="utg" maxlength="33" placeholder="@username"></label>
 <button class="btn" id="saveP">Сохранить</button><hr>
-<label>Новый логин (email)<input id="newmail" type="email" autocomplete="email"></label><button class="btn silver" id="saveMail">Сменить логин</button><hr>
+<label>Новый email<input id="newmail" type="email" autocomplete="email"></label><button class="btn silver" id="saveMail">Сменить email</button><hr>
 <label>Новый пароль<input id="np" type="password" autocomplete="new-password"></label><button class="btn silver" id="savePw">Сменить пароль</button>
 <p id="pmsg" role="status"></p><button class="btn" id="out">Выйти из аккаунта</button></dialog>
 <div id="menu"><div class="bg"></div><div class="pn" role="dialog" aria-label="Меню"><button id="mx">✕ Закрыть</button>
 <a href="#">Главная</a><a href="#servers">Серверы</a><a href="#shop">Магазин</a><a href="#news">Новости</a><a href="#chat">Чат игроков</a><a href="#rules">Правила</a><a href="#admins">Администраторы</a><a href="#faq">Вопросы и ответы</a><a href="#about">О проекте</a>
 <button id="mp">Профиль</button><a class="tg red">Наш Telegram</a><button id="mo">Выйти</button></div></div>
 <dialog id="pcard"><img class="big" id="pimg" alt=""><div id="pnick"></div><p class="muted" id="pinfo"></p><button class="btn silver" id="pclose">Закрыть</button></dialog>
+<div id="boot"><div class="bbox"><div class="logo2">САЙТ <span>ПРОДАЁТСЯ</span></div><p class="muted" style="margin:10px 0 0;letter-spacing:3px;font-size:12px">ЗАГРУЗКА</p><div class="ld"></div></div></div>
 <div id="gate"><div class="hero-img"></div><form id="auth">
 <div class="tabs"><button type="button" class="on" id="t1">Авторизация</button><button type="button" id="t2">Регистрация</button></div>
-<h2 class="logo">САЙТ <span style="color:#ee2746">ПРОДАЁТСЯ</span></h2><p class="muted">Чтобы продолжить, необходимо авторизоваться</p>
-<input id="em" type="email" required placeholder="Email" autocomplete="email">
-<input id="pw" type="password" required minlength="8" placeholder="Пароль (от 8 символов)" autocomplete="current-password">
-<button class="on" id="go">Войти в аккаунт</button><p id="err" role="status"></p></form></div>
+<h2 class="logo">САЙТ <span style="color:#ee2746">ПРОДАЁТСЯ</span></h2><p class="muted" id="sub">Чтобы продолжить, необходимо авторизоваться</p>
+<div class="fld"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></i><input id="lg" required placeholder="Введите логин" autocomplete="username" maxlength="64"></div>
+<div class="fld"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></i><input id="pw" type="password" required placeholder="Введите пароль" autocomplete="current-password"></div>
+<div class="fld regonly"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></i><input id="pw2" type="password" placeholder="Повторите пароль" autocomplete="new-password"></div>
+<div class="fld regonly"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7" fill="none" stroke="#9d0c24" stroke-width="2"/></svg></i><input id="em" type="email" placeholder="Укажите e-mail" autocomplete="email"></div>
+<button class="on" id="go">Войти в аккаунт</button><p id="err" role="status"></p><p class="muted regnote regonly2">Регистрируясь на данном сайте, вы выражаете согласие на обработку персональных данных</p></form></div>
 <div class="wrap">
 <header class="flex between"><a class="logo" href="#">САЙТ <span style="color:#ee2746">ПРОДАЁТСЯ</span></a><div class="srch"><input id="q" type="search" placeholder="Найти игрока…" autocomplete="off" maxlength="32" aria-label="Поиск игроков"><div id="qr" hidden></div></div><div class="flex"><a class="btn tg">Telegram</a><button class="btn silver flex" id="me"><img id="ava" alt="" width="28" height="28" style="border-radius:50%;object-fit:cover"><span id="who">Профиль</span></button></div></header>
 <nav class="box flex between navbar"><div class="flex"><a class="round" href="#" aria-label="Главная">⌂</a><a class="pill" href="#shop">Магазин</a><a class="pill" href="#news">Новости</a><a class="pill" href="#chat">Чат</a><a class="pill" href="#events">События</a><a class="pill" href="#rules">Правила</a></div><button id="burger" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i><i></i></button></nav>
@@ -205,10 +217,22 @@ async function enter(s){
  render((await call('/rest/v1/site?id=eq.1&select=data',null,s.access_token))[0].data);
  try{localStorage.setItem('rt',s.refresh_token)}catch{}
  show(s.user);document.body.classList.add('in');startChat()}
-function mode(r){reg=r;$('t1').className=r?'':'on';$('t2').className=r?'on':'';$('go').textContent=r?'Зарегистрироваться':'Войти в аккаунт';$('err').textContent=''}
+function mode(r){reg=r;$('auth').classList.toggle('reg',r);$('t1').className=r?'':'on';$('t2').className=r?'on':'';$('go').textContent=r?'Создать аккаунт':'Войти в аккаунт';
+ $('sub').textContent=r?'Чтобы продолжить, необходимо создать аккаунт':'Чтобы продолжить, необходимо авторизоваться';$('pw').autocomplete=r?'new-password':'current-password';
+ ['pw2','em'].forEach(i=>$(i).required=r);$('lg').placeholder=r?'Придумайте логин':'Введите логин';$('pw').placeholder=r?'Придумайте пароль':'Введите пароль';$('err').textContent=''}
 $('t1').onclick=()=>mode(false);$('t2').onclick=()=>mode(true);
 $('auth').onsubmit=async e=>{e.preventDefault();$('err').textContent='Подождите…';
- try{await enter(await call(reg?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}));$('pw').value='';$('err').textContent=''}
+ try{
+  if(reg){const l=$('lg').value.trim().toLowerCase();
+   if(!/^[a-z0-9_]{3,20}$/.test(l))throw Error('Логин: 3–20 символов, латиница, цифры и _');
+   if($('pw').value.length<8)throw Error('Пароль: минимум 8 символов');
+   if($('pw').value!==$('pw2').value)throw Error('Пароли не совпадают');
+   if(!(await call('/rest/v1/rpc/login_free',{p_login:l})))throw Error('Этот логин уже занят');
+   await enter(await call('/auth/v1/signup',{email:$('em').value.trim(),password:$('pw').value,data:{login:l,nick:l}}))}
+  else{let id=$('lg').value.trim();
+   if(!id.includes('@'))id=await call('/rest/v1/rpc/sign_in_email',{p_login:id,p_password:$('pw').value});
+   await enter(await call('/auth/v1/token?grant_type=password',{email:id,password:$('pw').value}))}
+  $('pw').value='';$('pw2').value='';$('err').textContent=''}
  catch(x){$('err').textContent=(reg?'Не удалось зарегистрироваться: ':'Не удалось войти: ')+x.message}};
 $('out').onclick=()=>{try{localStorage.removeItem('rt')}catch{}location.reload()};
 let sess,exp=0,timer;
@@ -253,7 +277,7 @@ $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ct').value.trim();if(!t
 let user,ava,ncol;
 function pick(a){ava=a&&(a.startsWith('custom:')||AVS.includes(a))?a:AVS[0];[...$('avas').children].forEach(b=>b.className=b.dataset.a===ava?'sel':'')}
 function setCol(c){ncol=col(c);$('ncol').value=ncol;[...$('sw').children].forEach(b=>b.className=b.dataset.c===ncol?'sel':'')}
-function show(u){user=u;const m=u.user_metadata||{};pick(m.avatar);$('ava').src=avUrl(ava,u.id);$('who').textContent=m.nick||'Профиль';$('mail').textContent='Логин: '+u.email;
+function show(u){user=u;const m=u.user_metadata||{};pick(m.avatar);$('ava').src=avUrl(ava,u.id);$('who').textContent=m.nick||'Профиль';$('mail').textContent='Логин: '+(m.login||u.email)+(m.login?' · '+u.email:'');
  $('nick').value=m.nick||'';$('rname').value=m.name||'';$('birth').value=m.birth||'';$('steam').value=m.steam||'';$('utg').value=m.telegram||'';setCol(m.nickcolor)}
 $('avas').innerHTML=AVS.map((a,i)=>`<button type="button" data-a="${a}" aria-label="Аватар ${i+1}" style="background-image:url(img/${a})"></button>`).join('');
 $('sw').innerHTML=SW.map(c=>`<button type="button" data-c="${c}" aria-label="Цвет ${c}" style="background:${c}"></button>`).join('');
@@ -278,7 +302,8 @@ $('upl').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('pmsg').tex
 $('saveMail').onclick=async()=>{const v=$('newmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$('pmsg').textContent='Введите корректный email';return}await update({email:v},'Готово. Если потребуется подтверждение, проверьте новую почту.');$('newmail').value=''};
 $('savePw').onclick=async()=>{if($('np').value.length<8){$('pmsg').textContent='Минимум 8 символов';return}await update({password:$('np').value},'Пароль изменён');$('np').value=''};
 let rt;try{rt=localStorage.getItem('rt')}catch{}
-if(rt)call('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(enter).catch(()=>{});
+const hideBoot=()=>setTimeout(()=>$('boot').classList.add('off'),500);setTimeout(()=>$('boot').classList.add('off'),6000);
+if(rt)call('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(enter).catch(()=>{}).finally(hideBoot);else hideBoot();
 
 function garland(){const W=innerWidth,Y=x=>13+13*Math.abs(Math.sin(x/138*Math.PI)),C=['#ee2746','#d5dae2','#ff9f43','#c8102e'];let d='',b='';
  for(let x=-6;x<W+12;x+=6)d+=(d?'L':'M')+x+' '+Y(x).toFixed(1);
