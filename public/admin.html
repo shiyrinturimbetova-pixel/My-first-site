@@ -1,29 +1,45 @@
 <!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin</title>
-<style>body{margin:auto;max-width:640px;padding:16px;background:#0b0b0e;color:#eee;font:15px system-ui}input,textarea,button{width:100%;box-sizing:border-box;margin:6px 0 14px;padding:11px;border-radius:8px;border:1px solid #444;background:#17171c;color:#eee;font:inherit}button{background:#c8102e;border:0;font-weight:700}textarea{min-height:150px}</style></head><body>
+<style>body{margin:auto;max-width:640px;padding:16px;background:#0b0b0e;color:#eee;font:15px system-ui}input,textarea,button{width:100%;box-sizing:border-box;margin:6px 0 14px;padding:11px;border-radius:8px;border:1px solid #444;background:#17171c;color:#eee;font:inherit}button{background:#c8102e;border:0;font-weight:700}textarea{min-height:150px}select{padding:11px;border-radius:8px;border:1px solid #444;background:#17171c;color:#eee;font:inherit}.rr{display:flex;gap:8px;align-items:center;margin:6px 0}.rr input,.rr select,.rr button{width:auto;margin:0}.rr input[type=color]{width:64px;padding:2px}.rr input:not([type=color]){flex:1}</style></head><body>
 <h1>Admin</h1>
 <div id="login">Email<input id="email" type="email">Parol<input id="pass" type="password"><button id="in">Kirish</button></div>
 <div id="panel" hidden>Kanal havolasi<input id="telegram">Sotuvchi username (@ belgisiz)<input id="seller">
-Adminliklar: nom | narx | rasm<textarea id="shop"></textarea>Yangiliklar: rasm | sarlavha | matn<textarea id="news"></textarea>Donaterlar: nik | summa (UZS)<textarea id="donors"></textarea>Administratorlar: nik | daraja<textarea id="admins"></textarea>Savol-javoblar: savol | javob<textarea id="faq"></textarea>Loyiha haqida matn<textarea id="about"></textarea>Qoidalar: har qatorda bittadan<textarea id="rules"></textarea><button id="save">Saqlash</button>
-<hr>Yangi parol (kamida 10 belgi)<input id="np" type="password"><button id="chg">Parolni almashtirish</button><hr><h2>Chat</h2><button id="lc">Oxirgi xabarlarni koʻrsatish</button><div id="cl"></div></div>
+Adminliklar: nom | narx | rasm<textarea id="shop"></textarea>Yangiliklar: rasm | sarlavha | matn<textarea id="news"></textarea>Rollar (nom va rang). Oʻzgartirgach pastdagi "Saqlash"ni bosing:<div id="roles"></div><button type="button" id="addrole">+ Rol qoʻshish</button>Donaterlar: nik | summa (UZS)<textarea id="donors"></textarea>Administratorlar: nik | daraja<textarea id="admins"></textarea>Savol-javoblar: savol | javob<textarea id="faq"></textarea>Loyiha haqida matn<textarea id="about"></textarea>Qoidalar: har qatorda bittadan<textarea id="rules"></textarea><button id="save">Saqlash</button>
+<hr>Yangi parol (kamida 10 belgi)<input id="np" type="password"><button id="chg">Parolni almashtirish</button><hr><h2>Rol berish</h2><input id="rq" placeholder="Nik boʻyicha qidirish"><button id="rs">Qidirish</button><div id="rl2"></div><p>Avval rollarni yuqorida saqlang. Rol 30 soniyada saytda koʻrinadi.</p><hr><h2>Chat</h2><button id="lc">Oxirgi xabarlarni koʻrsatish</button><div id="cl"></div></div>
 <p id="msg" role="status"></p>
 <script>
 const URL_='https://zoamslphjjovnowpcate.supabase.co',KEY='sb_publishable_GpxtG-BeXlXaDzuIgg74HA_JKNPJQwI',$=i=>document.getElementById(i);let token;
-async function api(path,method='GET',body){
- const r=await fetch(URL_+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+async function api(path,method='GET',body,prefer='return=representation'){
+ const r=await fetch(URL_+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:prefer,...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
  const j=await r.json();if(!r.ok)throw Error(j.msg||j.message||j.error_description||r.status);return j}
 const say=t=>$('msg').textContent=t;
 const rows=id=>$(id).value.split('\n').map(l=>l.trim()).filter(Boolean);
 const pair=id=>rows(id).map(l=>{const i=l.indexOf('|');if(i<0)throw Error('Qatorda | belgisi boʻlsin: '+l);return [l.slice(0,i).trim(),l.slice(i+1).trim()]});
 const table=id=>rows(id).map(l=>{const c=l.split('|').map(x=>x.trim());if(c.length!==3)throw Error('Qatorda 3 ta qism boʻlsin: '+l);return c});
 const run=f=>async()=>{try{say('Kutib turing…');await f()}catch(e){say('Xato: '+e.message)}};
+const DEFROLES=[['Гл.Админ','#ee2746'],['Админ','#ff9f43'],['Спонсор','#c0c6d0'],['Gold VIP','#ffd166'],['Premium VIP','#c77dff']];
+let roleList=[];
+function drawRoles(){$('roles').textContent='';roleList.forEach((r,i)=>{const d=document.createElement('div');d.className='rr';
+ const n=document.createElement('input');n.value=r.name;n.oninput=()=>r.name=n.value;
+ const c=document.createElement('input');c.type='color';c.value=r.color;c.oninput=()=>r.color=c.value;
+ const x=document.createElement('button');x.type='button';x.textContent='✕';x.onclick=()=>{roleList.splice(i,1);drawRoles()};d.append(n,c,x);$('roles').append(d)})}
+$('addrole').onclick=()=>{roleList.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Yangi rol',color:'#ee2746'});drawRoles()};
+$('rs').onclick=run(async()=>{const q=$('rq').value.trim().replace(/[*%(),]/g,'');if(!q)throw Error('Nik yozing');
+ const us=await api('/rest/v1/presence?select=user_id,nick&nick=ilike.*'+encodeURIComponent(q)+'*&limit=10');$('rl2').textContent='';
+ if(!us.length){say('Topilmadi');return}
+ const cur={};(await api('/rest/v1/user_roles?select=user_id,role&user_id=in.('+us.map(u=>u.user_id).join(',')+')')).forEach(r=>cur[r.user_id]=r.role);
+ us.forEach(u=>{const d=document.createElement('div');d.className='rr';const t=document.createElement('span');t.textContent=u.nick;t.style.flex='1';
+  const s=document.createElement('select');[['','— rolsiz —'],...roleList.map(r=>[r.id,r.name])].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;s.append(o)});s.value=cur[u.user_id]||'';
+  const b=document.createElement('button');b.textContent='Saqlash';
+  b.onclick=run(async()=>{if(s.value)await api('/rest/v1/user_roles?on_conflict=user_id','POST',{user_id:u.user_id,role:s.value},'resolution=merge-duplicates,return=representation');else await api('/rest/v1/user_roles?user_id=eq.'+u.user_id,'DELETE');say(u.nick+': saqlandi')});
+  d.append(t,s,b);$('rl2').append(d)});say('')});
 $('in').onclick=run(async()=>{
  token=(await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('pass').value})).access_token;
  const d=(await api('/rest/v1/site?id=eq.1&select=data'))[0].data;
  $('telegram').value=d.telegram;$('seller').value=d.seller;
  for(const k of ['shop','news'])$(k).value=d[k].map(r=>r.join(' | ')).join('\n');
- $('donors').value=(d.donors||[]).map(r=>r.join(' | ')).join('\n');$('admins').value=(d.admins||[]).map(r=>r.join(' | ')).join('\n');$('faq').value=(d.faq||[]).map(r=>r.join(' | ')).join('\n');$('about').value=d.about||'';$('rules').value=d.rules.join('\n');$('login').hidden=true;$('panel').hidden=false;say('')});
+ $('donors').value=(d.donors||[]).map(r=>r.join(' | ')).join('\n');$('admins').value=(d.admins||[]).map(r=>r.join(' | ')).join('\n');$('faq').value=(d.faq||[]).map(r=>r.join(' | ')).join('\n');$('about').value=d.about||'';$('rules').value=d.rules.join('\n');roleList=d.roles&&d.roles.length?d.roles:DEFROLES.map(([name,color],i)=>({id:'def'+(i+1),name,color}));drawRoles();$('login').hidden=true;$('panel').hidden=false;say('')});
 $('save').onclick=run(async()=>{
- const data={telegram:$('telegram').value.trim(),seller:$('seller').value.trim().replace('@',''),shop:table('shop'),news:table('news'),rules:rows('rules'),donors:rows('donors').map(l=>{const c=l.split('|').map(x=>x.trim());if(c.length!==2)throw Error('Donater qatorida 2 ta qism boʻlsin: '+l);return c}),admins:pair('admins'),faq:pair('faq'),about:$('about').value.trim()};
+ const data={telegram:$('telegram').value.trim(),seller:$('seller').value.trim().replace('@',''),shop:table('shop'),news:table('news'),rules:rows('rules'),donors:rows('donors').map(l=>{const c=l.split('|').map(x=>x.trim());if(c.length!==2)throw Error('Donater qatorida 2 ta qism boʻlsin: '+l);return c}),admins:pair('admins'),faq:pair('faq'),about:$('about').value.trim(),roles:roleList.map(r=>({id:r.id,name:(r.name||'').trim()||'Rol',color:r.color}))};
  const r=await api('/rest/v1/site?id=eq.1','PATCH',{data});if(!r.length)throw Error('ruxsat yoʻq');say('Saqlandi')});
 $('chg').onclick=run(async()=>{if($('np').value.length<10)throw Error('parol qisqa');await api('/auth/v1/user','PUT',{password:$('np').value});$('np').value='';say('Parol almashtirildi')});
 $('lc').onclick=run(async()=>{const rows=await api('/rest/v1/chat?select=id,nick,body&order=id.desc&limit=30');$('cl').textContent='';

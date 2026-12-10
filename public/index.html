@@ -188,6 +188,7 @@ function slide(){const [i,t,p,b,h]=slides[n++%slides.length];$('hero').style.bac
 slide();setInterval(slide,6000);
 $('ny').textContent='До Нового года дней: '+Math.max(0,Math.ceil((new Date(2027,0,1)-Date.now())/864e5));
 function render(d){
+ ROLES=Object.fromEntries((d.roles||[]).map(r=>[r.id,r]));
  document.querySelectorAll('.tg').forEach(a=>{a.href=d.telegram;a.target='_blank';a.rel='noopener'});
  $('prices').innerHTML=d.shop.map(([a,p,img])=>`<div class="box item" style="background-image:linear-gradient(#10101400 55%,#101014 92%),url(img/${esc(img)})"><b>${esc(a)}</b><span>${esc(p)}</span><a class="btn" target="_blank" rel="noopener" href="https://t.me/${esc(d.seller||'well_org')}?text=${encodeURIComponent('Здравствуйте! Хочу купить '+a+' ('+p+')')}">Купить</a></div>`).join('');
  $('posts').innerHTML=d.news.map(([i,t,p])=>`<article class="box news"><img src="img/${esc(i)}" alt=""><div><h3>${esc(t)}</h3><p class="muted">${esc(p)}</p><a class="btn silver" target="_blank" rel="noopener" href="${esc(d.telegram)}">Обсудить</a></div></article>`).join('');
@@ -240,16 +241,18 @@ const SW=['#d5dae2','#ee2746','#ff9f43','#ffd166','#5ec8ff','#7dff8a','#c77dff']
 const col=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#d5dae2';
 function avUrl(a,uid){a=a||'';if(a.startsWith('custom:')){const p=a.split(':');return API+'/storage/v1/object/public/avatars/'+encodeURIComponent(p.length===3?p[1]:uid)+'.jpg?v='+encodeURIComponent(p[p.length-1])}return 'img/'+(AVS.includes(a)?a:AVS[0])}
 const pill=(n,c)=>`<span class="pill2" style="--nc:${col(c)}">${esc(n)}</span>`;
-const nk=(n,c,adm)=>pill(n,c)+`<span class="role ${adm?'adm':''}">${adm?'Админ':'Игрок'}</span>`;
-const wl=a=>a.map(u=>`<div class="who"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${nk(u.nick,u.nick_color,u.is_admin)}</div></div>`).join('');
+let ROLES={};
+const roleLine=(adm,rid)=>{const r=ROLES[rid];return r?`<span class="role" style="color:${col(r.color)}">${esc(r.name)}</span>`:`<span class="role ${adm?'adm':''}">${adm?'Админ':'Игрок'}</span>`};
+const nk=(n,c,adm,rid)=>pill(n,c||(ROLES[rid]||{}).color)+roleLine(adm,rid);
+const wl=a=>a.map(u=>`<div class="who"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${nk(u.nick,u.nick_color,u.is_admin,u.role)}</div></div>`).join('');
 const dt=x=>new Date(x).toLocaleString('ru',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 async function drawDonors(list){let map={};
- try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin&limit=1000',null,await tok())).forEach(u=>map[u.nick.toLowerCase()]=u)}catch{}
+ try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,role&limit=1000',null,await tok())).forEach(u=>map[u.nick.toLowerCase()]=u)}catch{}
  $('donl').innerHTML=list.map(([n,a],i)=>{const u=map[String(n).toLowerCase()]||{},v=Number(String(a).replace(/\s/g,''));
-  return `<div class="don"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt=""><div class="t">${pill(n,u.nick_color)}<span class="role ${u.is_admin?'adm':''}">${u.is_admin?'Админ':'Игрок'}</span></div><span class="n"><i class="coin"></i>${isNaN(v)?esc(a):v.toLocaleString('ru-RU')} UZS</span></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
+  return `<div class="don"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt=""><div class="t">${pill(n,u.nick_color)}${roleLine(u.is_admin,u.role)}</div><span class="n"><i class="coin"></i>${isNaN(v)?esc(a):v.toLocaleString('ru-RU')} UZS</span></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
 const FAQ=[['Как подключиться к серверу?','На странице серверов нажмите «Копировать IP», откройте консоль в игре и введите: connect и скопированный адрес.'],['Как купить привилегию?','В разделе «Магазин» нажмите «Купить»: откроется чат с продавцом в Telegram.'],['Как изменить ник или аватар?','Откройте «Профиль» в верхней панели: там можно изменить ник, цвет ника, аватар и другие данные.'],['Где правила проекта?','Раздел «Правила» на главной странице.'],['Как связаться с администрацией?','Напишите нам в Telegram: ссылка находится внизу страницы.']];
 const ABOUT='Сайт продаётся. Подробности и цена — в нашем Telegram.';
-async function pmap(){const m={};try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin&limit=1000',null,await tok())).forEach(u=>m[u.nick.toLowerCase()]=u)}catch{}return m}
+async function pmap(){const m={};try{(await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,role&limit=1000',null,await tok())).forEach(u=>m[u.nick.toLowerCase()]=u)}catch{}return m}
 async function drawAdmins(list){const m=await pmap();
  $('adml').innerHTML=list.map(([n,r],i)=>{const u=m[String(n).toLowerCase()]||{};return `<div class="who"><img src="${esc(avUrl(u.avatar||AVS[i%5]))}" alt="" style="width:56px;height:56px;border-radius:14px"><div>${pill(n,u.nick_color)}<span class="role adm">${esc(r)}</span></div></div>`}).join('')||'<div class="empty">Список пока пуст</div>'}
 function drawFaq(f){$('faql').innerHTML=(f&&f.length?f:FAQ).map(([q,a])=>`<details class="q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
@@ -259,15 +262,15 @@ async function loadEvents(){try{const rows=await call('/rest/v1/presence?select=
  $('evl').innerHTML=rows.map(u=>`<div class="ev"><img src="${esc(avUrl(u.avatar))}" alt=""><div>${pill(u.nick,u.nick_color)}<p>Зарегистрирован новый пользователь</p><small class="muted">${dt(u.first_seen)}</small></div></div>`).join('')||'<div class="empty">Событий пока нет</div>'}catch{}}
 async function beat(){try{await fetch(API+'/rest/v1/rpc/heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+await tok()},body:'{}'});await loadPresence();loadStats()}catch{}}
 async function loadPresence(){const t=new Date();t.setHours(0,0,0,0);
- const rows=await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,last_seen&last_seen=gte.'+encodeURIComponent(t.toISOString())+'&order=last_seen.desc&limit=200',null,await tok());
+ const rows=await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,role,last_seen&last_seen=gte.'+encodeURIComponent(t.toISOString())+'&order=last_seen.desc&limit=200',null,await tok());
  const ref=Math.max(...rows.map(r=>+new Date(r.last_seen))),on=rows.filter(r=>ref-new Date(r.last_seen)<90000);
  $('onc').textContent=on.length;$('onl').innerHTML=wl(on)||'<div class="empty">Авторизованных нет</div>';$('dayc').textContent=rows.length;$('dayl').innerHTML=wl(rows);loadEvents()}
 async function tok(){if(Date.now()>exp){const s=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:localStorage.getItem('rt')});sess=s;exp=Date.now()+((s.expires_in||3600)-60)*1000;localStorage.setItem('rt',s.refresh_token)}return sess.access_token}
 async function loadChat(){try{
- const rows=await call('/rest/v1/chat?select=id,nick,nick_color,avatar,is_admin,body,created_at&order=id.desc&limit=60',null,await tok());
+ const rows=await call('/rest/v1/chat?select=id,nick,nick_color,avatar,is_admin,role,body,created_at&order=id.desc&limit=60',null,await tok());
  const b=$('msgs'),down=b.scrollHeight-b.scrollTop-b.clientHeight<60;
  $('act').innerHTML=rows.slice(0,4).map(m=>`<div class="ev"><img src="${esc(avUrl(m.avatar))}" alt=""><div><b>${esc(m.nick)}</b><p>${esc(m.body.slice(0,60))}</p><small class="muted">${dt(m.created_at)}</small></div></div>`).join('')||'<div class="empty">Сообщений пока нет</div>';
- b.innerHTML=rows.reverse().map(m=>`<div class="msg"><img src="${esc(avUrl(m.avatar))}" alt=""><div style="flex:1;min-width:0">${pill(m.nick,m.nick_color)}<time>${new Date(m.created_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time><span class="role ${m.is_admin?'adm':''}">${m.is_admin?'Админ':'Игрок'}</span><p>${esc(m.body)}</p></div></div>`).join('')||'<p class="muted">Сообщений пока нет. Напишите первым!</p>';
+ b.innerHTML=rows.reverse().map(m=>`<div class="msg"><img src="${esc(avUrl(m.avatar))}" alt=""><div style="flex:1;min-width:0">${pill(m.nick,m.nick_color||(ROLES[m.role]||{}).color)}<time>${new Date(m.created_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time>${roleLine(m.is_admin,m.role)}<p>${esc(m.body)}</p></div></div>`).join('')||'<p class="muted">Сообщений пока нет. Напишите первым!</p>';
  if(down)b.scrollTop=b.scrollHeight}catch{}}
 let ptimer;function startChat(){beat();clearInterval(ptimer);ptimer=setInterval(()=>{if(!document.hidden)beat()},30000);loadChat();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadChat()},4000)}
 $('cf').onsubmit=async e=>{e.preventDefault();const t=$('ct').value.trim();if(!t)return;$('cerr').textContent='';
@@ -322,10 +325,10 @@ function route(){const h=location.hash.slice(1),v=VIEWS[h];Object.values(VIEWS).
 addEventListener('hashchange',route);route();
 let qt,qrows=[];
 $('q').oninput=()=>{clearTimeout(qt);const v=$('q').value.trim().replace(/[*%(),]/g,'');if(!v){$('qr').hidden=true;return}
- qt=setTimeout(async()=>{try{qrows=await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,first_seen,last_seen&nick=ilike.*'+encodeURIComponent(v)+'*&order=last_seen.desc&limit=8',null,await tok());
-  $('qr').innerHTML=qrows.map((u,i)=>`<button type="button" data-i="${i}"><img src="${esc(avUrl(u.avatar))}" alt=""><span>${nk(u.nick,u.nick_color,u.is_admin)}</span></button>`).join('')||'<div class="empty">Игрок не найден</div>';$('qr').hidden=false}catch{}},300)};
+ qt=setTimeout(async()=>{try{qrows=await call('/rest/v1/presence?select=nick,nick_color,avatar,is_admin,role,first_seen,last_seen&nick=ilike.*'+encodeURIComponent(v)+'*&order=last_seen.desc&limit=8',null,await tok());
+  $('qr').innerHTML=qrows.map((u,i)=>`<button type="button" data-i="${i}"><img src="${esc(avUrl(u.avatar))}" alt=""><span>${nk(u.nick,u.nick_color,u.is_admin,u.role)}</span></button>`).join('')||'<div class="empty">Игрок не найден</div>';$('qr').hidden=false}catch{}},300)};
 $('qr').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const u=qrows[b.dataset.i];
- $('pimg').src=avUrl(u.avatar);$('pnick').innerHTML=nk(u.nick,u.nick_color,u.is_admin);
+ $('pimg').src=avUrl(u.avatar);$('pnick').innerHTML=nk(u.nick,u.nick_color,u.is_admin,u.role);
  $('pinfo').innerHTML='Регистрация: '+esc(dt(u.first_seen))+'<br>Последний визит: '+esc(dt(u.last_seen));$('qr').hidden=true;$('pcard').showModal()};
 $('pclose').onclick=()=>$('pcard').close();
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('qr').hidden=true});
